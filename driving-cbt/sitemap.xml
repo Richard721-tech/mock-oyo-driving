@@ -12,4 +12,10 @@
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
+    <url>
+        <loc>https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/services.html</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
 </urlset>

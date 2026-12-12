@@ -1,0 +1,59 @@
+// Small helpers shared by the services, account and admin pages.
+import { auth } from "./firebase.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { isAdmin, saveProfile } from "./data.js";
+
+const ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+/** Escape text before putting it into HTML (names, notes and anything a customer typed). */
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ENT[c]);
+
+export const lagosDate = (t) => {
+    const d = t?.toDate ? t.toDate() : t ? new Date(t) : null;
+    return d ? d.toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+};
+
+/** A login link that brings the person back here afterwards. */
+export const loginHref = (next) => `index.html?next=${encodeURIComponent(next)}`;
+
+/**
+ * Calls back with the signed-in, email-verified user (or null), and keeps the
+ * navigation bar in step: Log in / Log out, and the Admin link for the owner.
+ */
+export function watchUser(cb) {
+    onAuthStateChanged(auth, async (user) => {
+        const ok = user && user.emailVerified ? user : null;
+        const admin = ok ? await isAdmin(ok.uid) : false;
+        // Make sure every signed-in person has a profile (once per browser session).
+        try {
+            if (ok && sessionStorage.getItem("profile") !== ok.uid) {
+                saveProfile(ok).then(() => sessionStorage.setItem("profile", ok.uid)).catch(() => {});
+            }
+        } catch { /* storage blocked */ }
+        document.querySelectorAll("[data-admin-link]").forEach((a) => a.classList.toggle("hidden", !admin));
+        document.querySelectorAll("[data-login-link]").forEach((a) => {
+            a.classList.toggle("hidden", !!ok);
+            a.setAttribute("href", loginHref(location.pathname.split("/").pop() + location.hash));
+        });
+        document.querySelectorAll("[data-logout-link]").forEach((a) => a.classList.toggle("hidden", !ok));
+        cb(ok, admin);
+    });
+    document.querySelectorAll("[data-logout-link]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); signOut(auth).then(() => location.reload()); }));
+}
+
+
+/** Brief message at the top of an element. kind: "ok" | "error". */
+export function flash(el, text, kind = "ok") {
+    el.textContent = text;
+    el.className = `flash ${kind}`;
+    el.hidden = false;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.hidden = true; }, 8000);
+}
+
+/** Nigerian phone number for a WhatsApp link (0803... -> 234803...). */
+export function waNumber(phone) {
+    const d = String(phone ?? "").replace(/\D/g, "");
+    if (d.startsWith("234")) return d;
+    if (d.startsWith("0")) return "234" + d.slice(1);
+    return d;
+}

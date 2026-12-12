@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0f172a">
+    <title>Admin | Nigerian Driving CBT</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container admin">
+        <nav class="site-nav">
+            <a href="index.html">CBT test</a>
+            <a href="services.html">Services</a>
+            <a href="account.html">My account</a>
+            <a href="admin.html" class="current hidden" data-admin-link>Admin</a>
+            <a href="#" class="hidden" data-login-link>Log in</a>
+            <a href="#" class="hidden" data-logout-link>Log out</a>
+        </nav>
+
+        <main class="glass-panel page-panel" id="locked">
+            <h1>Admin</h1>
+            <p id="locked-msg">Checking your account…</p>
+        </main>
+
+        <div id="admin" hidden>
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab active" data-tab="overview">Overview</button>
+                <button type="button" class="tab" data-tab="requests">Requests <span id="new-count" class="count-pill" hidden></span></button>
+                <button type="button" class="tab" data-tab="reminders">Reminders</button>
+                <button type="button" class="tab" data-tab="prices">Prices</button>
+                <button type="button" class="tab refresh" id="refresh" title="Load the latest numbers">↻ Refresh</button>
+            </div>
+
+            <section class="glass-panel page-panel tab-panel" id="tab-overview">
+                <div id="stats" class="stat-grid"></div>
+                <h3>Visitors per day (last 14 days)</h3>
+                <div id="bars" class="bars"></div>
+                <h3>Pages (last 30 days)</h3>
+                <div id="pages"></div>
+            </section>
+
+            <section class="glass-panel page-panel tab-panel" id="tab-requests" hidden>
+                <div class="filter-row">
+                    <label>Show <select id="req-filter">
+                        <option value="open">New and in progress</option>
+                        <option value="new">New only</option>
+                        <option value="active">In progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="all">All</option>
+                    </select></label>
+                </div>
+                <div id="req-list"></div>
+            </section>
+
+            <section class="glass-panel page-panel tab-panel" id="tab-reminders" hidden>
+                <div class="filter-row">
+                    <label>Show <select id="rem-filter">
+                        <option value="30">Expiring within 30 days (and expired)</option>
+                        <option value="60">Expiring within 60 days (and expired)</option>
+                        <option value="all">All saved documents</option>
+                    </select></label>
+                </div>
+                <p class="muted small">Contact these customers before their papers run out: each email link opens a ready message.</p>
+                <div id="rem-list"></div>
+            </section>
+
+            <section class="glass-panel page-panel tab-panel" id="tab-prices" hidden>
+                <p class="muted">Fill in or change any price, then press <strong>Save prices</strong>. Leave an amount empty if you do not know it yet: customers will see "to be confirmed" and you confirm it on their request. "Limit" is the most a customer may pay in total for that service; you cannot save a price above it.</p>
+                <div id="price-editor"></div>
+                <div class="save-bar">
+                    <button type="button" class="secondary-btn" id="add-service">+ Add a service</button>
+                    <span id="price-problems" class="problems"></span>
+                    <button type="button" class="primary-btn" id="save-prices">Save prices</button>
+                </div>
+                <p id="price-flash" class="flash" hidden></p>
+            </section>
+        </div>
+    </div>
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>

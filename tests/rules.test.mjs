@@ -1,0 +1,117 @@
+// Database rules, run against the real Firestore emulator.
+// Run: npm run test:rules   (starts the emulator, runs this, stops it)
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, serverTimestamp, increment } from "firebase/firestore";
+
+const env = await initializeTestEnvironment({
+    projectId: "demo-oyo",
+    firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8080 },
+});
+await env.clearFirestore();
+
+// People: the owner (admin), two verified customers, one unverified, and a stranger.
+const admin = env.authenticatedContext("owner", { email: "owner@example.com", email_verified: true }).firestore();
+const ada = env.authenticatedContext("ada", { email: "ada@example.com", email_verified: true }).firestore();
+const bayo = env.authenticatedContext("bayo", { email: "bayo@example.com", email_verified: true }).firestore();
+const unverified = env.authenticatedContext("new", { email: "new@example.com", email_verified: false }).firestore();
+const stranger = env.unauthenticatedContext().firestore();
+await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), "admins", "owner"), { note: "set in the console" });
+    await setDoc(doc(c.firestore(), "config", "prices"), { services: [] });
+});
+
+let bad = 0;
+const t = async (name, p) => {
+    try { await p; console.log(`pass  ${name}`); }
+    catch (e) { bad++; console.log(`FAIL  ${name}\n      ${String(e.message ?? e).split("\n")[0]}`); }
+};
+const request = (uid, over = {}) => ({
+    uid, email: `${uid}@example.com`, name: "Ada Bello", phone: "08031234567", note: "",
+    serviceId: "renew-licence-3yr", serviceTitle: "Renewal", kind: "stages", choices: {},
+    quote: { total: 22000 }, steps: ["Request received", "Payment received"],
+    status: "new", step: 0, payments: [], adminNote: "",
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...over,
+});
+
+// Prices
+await t("anyone reads the prices", assertSucceeds(getDoc(doc(stranger, "config", "prices"))));
+await t("a customer cannot change prices", assertFails(setDoc(doc(ada, "config", "prices"), { services: [] })));
+await t("a stranger cannot change prices", assertFails(setDoc(doc(stranger, "config", "prices"), { services: [] })));
+await t("the admin changes prices", assertSucceeds(setDoc(doc(admin, "config", "prices"), { services: [{ id: "x" }] })));
+
+// Admin list
+await t("nobody can make themself admin", assertFails(setDoc(doc(ada, "admins", "ada"), {})));
+await t("the admin cannot add admins from the site either", assertFails(setDoc(doc(admin, "admins", "ada"), {})));
+await t("a customer can check they are not admin", assertSucceeds(getDoc(doc(ada, "admins", "ada"))));
+await t("a customer cannot read the admin's entry", assertFails(getDoc(doc(ada, "admins", "owner"))));
+
+// Profiles
+const profile = { name: "Ada", email: "ada@example.com", phone: "", lastSeen: serverTimestamp(), createdAt: serverTimestamp() };
+await t("a customer creates their own profile", assertSucceeds(setDoc(doc(ada, "users", "ada"), profile)));
+await t("a customer cannot write someone else's profile", assertFails(setDoc(doc(ada, "users", "bayo"), profile)));
+await t("a customer cannot read someone else's profile", assertFails(getDoc(doc(bayo, "users", "ada"))));
+await t("the admin reads profiles", assertSucceeds(getDoc(doc(admin, "users", "ada"))));
+await t("a profile cannot carry extra fields (role)", assertFails(updateDoc(doc(ada, "users", "ada"), { role: "admin" })));
+await t("a customer updates their phone", assertSucceeds(updateDoc(doc(ada, "users", "ada"), { phone: "08030000000" })));
+
+// Requests
+let adaReq;
+await t("a verified customer sends a request", (async () => { adaReq = await assertSucceeds(addDoc(collection(ada, "requests"), request("ada"))); })());
+await t("an unverified account cannot send a request", assertFails(addDoc(collection(unverified, "requests"), request("new"))));
+await t("a stranger cannot send a request", assertFails(addDoc(collection(stranger, "requests"), request("ada"))));
+await t("a request cannot be filed for someone else", assertFails(addDoc(collection(ada, "requests"), request("bayo"))));
+await t("a request cannot arrive already paid", assertFails(addDoc(collection(ada, "requests"), request("ada", { payments: [{ amount: 22000 }] }))));
+await t("a request cannot arrive already completed", assertFails(addDoc(collection(ada, "requests"), request("ada", { status: "completed" }))));
+await t("a request cannot skip ahead in progress", assertFails(addDoc(collection(ada, "requests"), request("ada", { step: 3 }))));
+await t("a request needs a phone number", assertFails(addDoc(collection(ada, "requests"), request("ada", { phone: "" }))));
+await t("a request cannot carry unknown fields", assertFails(addDoc(collection(ada, "requests"), request("ada", { discount: 100 }))));
+await t("a request cannot fake its date", assertFails(addDoc(collection(ada, "requests"), request("ada", { createdAt: new Date(2020, 0, 1) }))));
+await t("the customer reads their request", assertSucceeds(getDoc(adaReq)));
+await t("another customer cannot read it", assertFails(getDoc(doc(bayo, "requests", adaReq.id))));
+await t("a stranger cannot read it", assertFails(getDoc(doc(stranger, "requests", adaReq.id))));
+await t("a customer lists only their own requests", assertSucceeds(getDocs(query(collection(ada, "requests"), where("uid", "==", "ada")))));
+await t("a customer cannot list everyone's requests", assertFails(getDocs(collection(ada, "requests"))));
+await t("the admin lists all requests", assertSucceeds(getDocs(collection(admin, "requests"))));
+await t("a customer cannot mark their own request paid", assertFails(updateDoc(doc(ada, "requests", adaReq.id), { payments: [{ amount: 1 }] })));
+await t("a customer cannot move their own progress", assertFails(updateDoc(doc(ada, "requests", adaReq.id), { step: 2 })));
+await t("a customer cannot lower their quote", assertFails(updateDoc(doc(ada, "requests", adaReq.id), { quote: { total: 1 } })));
+await t("another customer cannot cancel it", assertFails(updateDoc(doc(bayo, "requests", adaReq.id), { status: "cancelled", updatedAt: serverTimestamp() })));
+await t("the admin records a payment and moves progress", assertSucceeds(updateDoc(doc(admin, "requests", adaReq.id), { step: 1, status: "active", payments: [{ amount: 22000, service: 5000 }] })));
+await t("once it is active, the customer cannot cancel it", assertFails(updateDoc(doc(ada, "requests", adaReq.id), { status: "cancelled", updatedAt: serverTimestamp() })));
+let adaReq2;
+await t("a second request", (async () => { adaReq2 = await assertSucceeds(addDoc(collection(ada, "requests"), request("ada"))); })());
+await t("the customer cancels a request that is still new", assertSucceeds(updateDoc(doc(ada, "requests", adaReq2.id), { status: "cancelled", updatedAt: serverTimestamp() })));
+await t("cancelling cannot also change the quote", assertFails(updateDoc(doc(ada, "requests", adaReq2.id), { status: "cancelled", quote: {} })));
+await t("a customer cannot delete a request", assertFails(deleteDoc(doc(ada, "requests", adaReq.id))));
+
+// Reminders
+const reminder = (uid, over = {}) => ({ uid, email: `${uid}@example.com`, docType: "Driver's licence", label: "", expiresOn: "2027-03-01", createdAt: serverTimestamp(), ...over });
+let rem;
+await t("a customer saves a reminder", (async () => { rem = await assertSucceeds(addDoc(collection(ada, "reminders"), reminder("ada"))); })());
+await t("a reminder for someone else is refused", assertFails(addDoc(collection(ada, "reminders"), reminder("bayo"))));
+await t("a reminder needs a real date", assertFails(addDoc(collection(ada, "reminders"), reminder("ada", { expiresOn: "next year" }))));
+await t("a reminder cannot carry a NIN or other extra data", assertFails(addDoc(collection(ada, "reminders"), reminder("ada", { nin: "12345678901" }))));
+await t("another customer cannot read it", assertFails(getDoc(doc(bayo, "reminders", rem.id))));
+await t("the admin reads reminders", assertSucceeds(getDocs(collection(admin, "reminders"))));
+await t("another customer cannot delete it", assertFails(deleteDoc(doc(bayo, "reminders", rem.id))));
+await t("the customer deletes their reminder", assertSucceeds(deleteDoc(doc(ada, "reminders", rem.id))));
+
+// Visits
+const v = (c, page, first) => setDoc(doc(c, "visits", `2026-12-12__${page}`), { day: "2026-12-12", page, views: increment(1), visitors: increment(first ? 1 : 0) }, { merge: true });
+await t("a stranger's visit is counted", assertSucceeds(v(stranger, "home", true)));
+await t("a second view from the same browser", assertSucceeds(v(stranger, "home", false)));
+await t("another visitor", assertSucceeds(v(ada, "home", true)));
+await t("nobody can add 100 views at once", assertFails(setDoc(doc(stranger, "visits", "2026-12-12__home"), { views: increment(100) }, { merge: true })));
+await t("nobody can reset the counter", assertFails(setDoc(doc(stranger, "visits", "2026-12-12__home"), { day: "2026-12-12", page: "home", views: 1, visitors: 1 })));
+await t("an unknown page name is refused", assertFails(v(stranger, "admin", true)));
+await t("the whole-site counter is accepted", assertSucceeds(v(stranger, "site", true)));
+await t("a stranger cannot read the visit counts", assertFails(getDoc(doc(stranger, "visits", "2026-12-12__home"))));
+await t("the admin reads the visit counts", (async () => {
+    const s = await assertSucceeds(getDoc(doc(admin, "visits", "2026-12-12__home")));
+    if (s.data().views !== 3 || s.data().visitors !== 2) throw new Error(`counts ${JSON.stringify(s.data())}`);
+})());
+
+await env.cleanup();
+console.log(bad ? `${bad} FAILED` : "all rules cases pass");
+process.exit(bad ? 1 : 0);

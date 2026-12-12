@@ -1,0 +1,17 @@
+{
+  "name": "oyo-services-dev",
+  "private": true,
+  "description": "Development tools only (tests and the local Firebase emulator). The website itself is the static files in driving-cbt/ and needs no build.",
+  "type": "module",
+  "scripts": {
+    "test:pricing": "node tests/pricing.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-oyo \"node tests/rules.test.mjs\"",
+    "test:e2e": "firebase emulators:exec --only firestore,auth --project demo-oyo \"node tests/e2e.test.mjs\"",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-oyo"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^15.39.0"
+  }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0f172a">
+    <title>My account | Nigerian Driving CBT</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="account">
+    <div class="app-container wide">
+        <nav class="site-nav">
+            <a href="index.html">CBT test</a>
+            <a href="road-signs.html">Road signs</a>
+            <a href="services.html">Services</a>
+            <a href="account.html" class="current">My account</a>
+            <a href="admin.html" class="hidden" data-admin-link>Admin</a>
+            <a href="#" class="hidden" data-login-link>Log in</a>
+            <a href="#" class="hidden" data-logout-link>Log out</a>
+        </nav>
+
+        <main class="glass-panel page-panel" id="signed-out" hidden>
+            <h1>My account</h1>
+            <p>Log in to see your requests and your document reminders.</p>
+            <a class="primary-btn as-link" href="index.html?next=account.html">Log in or sign up</a>
+        </main>
+
+        <div id="signed-in" hidden>
+            <section class="glass-panel page-panel">
+                <h1 id="hello">My account</h1>
+                <form id="profile-form" class="inline-form">
+                    <div class="form-group"><label for="p-phone">Phone number</label><input id="p-phone" maxlength="30" inputmode="tel" placeholder="0803 123 4567"></div>
+                    <button type="submit" class="secondary-btn">Save</button>
+                </form>
+                <p id="p-flash" class="flash" hidden></p>
+            </section>
+
+            <section class="glass-panel page-panel">
+                <h2>My requests</h2>
+                <div id="requests"><p class="muted">Loading…</p></div>
+                <a class="secondary-btn as-link" href="services.html">Request a service</a>
+            </section>
+
+            <section class="glass-panel page-panel">
+                <h2>My papers</h2>
+                <p class="muted">Save when your licence and vehicle papers expire, and we will remind you before they run out so you can renew in time. We only keep the type of document and its expiry date.</p>
+                <form id="rem-form" class="inline-form">
+                    <div class="form-group"><label for="rem-type">Document</label>
+                        <select id="rem-type">
+                            <option>Driver's licence</option>
+                            <option>Vehicle licence</option>
+                            <option>Road worthiness certificate</option>
+                            <option>Third-party insurance</option>
+                            <option>Hackney permit</option>
+                            <option>International passport</option>
+                            <option>Other</option>
+                        </select></div>
+                    <div class="form-group"><label for="rem-label">Name it (optional)</label><input id="rem-label" maxlength="60" placeholder="My Corolla"></div>
+                    <div class="form-group"><label for="rem-date">Expires on</label><input id="rem-date" type="date" required></div>
+                    <button type="submit" class="secondary-btn">Add</button>
+                </form>
+                <p id="rem-flash" class="flash" hidden></p>
+                <div id="reminders"></div>
+            </section>
+        </div>
+    </div>
+    <script type="module" src="js/account.js"></script>
+    <script type="module" src="js/track.js"></script>
+</body>
+</html>

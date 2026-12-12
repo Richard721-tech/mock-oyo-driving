@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Get your Nigerian driver's licence, licence renewal and vehicle papers done for you in Oyo State. Clear prices: official fees and our service fee shown separately.">
+    <meta name="theme-color" content="#0f172a">
+    <title>Driver's Licence and Vehicle Papers Done For You | Oyo State</title>
+    <link rel="canonical" href="https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/services.html">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-page="services">
+    <div class="app-container wide">
+        <nav class="site-nav">
+            <a href="index.html">CBT test</a>
+            <a href="road-signs.html">Road signs</a>
+            <a href="services.html" class="current">Services</a>
+            <a href="account.html">My account</a>
+            <a href="admin.html" class="hidden" data-admin-link>Admin</a>
+            <a href="#" class="hidden" data-login-link>Log in</a>
+            <a href="#" class="hidden" data-logout-link>Log out</a>
+        </nav>
+
+        <main class="glass-panel page-panel">
+            <h1>We handle the paperwork</h1>
+            <p class="subtitle">Driver's licence, renewal and vehicle papers in Oyo State and beyond. Every price shows the official fee and our service fee separately.</p>
+            <p class="notice">Independent service, not a government website. Official fees go to the government agencies; we only charge our service fee.</p>
+
+            <div id="catalogue" class="catalogue"><p class="muted">Loading prices…</p></div>
+        </main>
+
+        <section id="detail" class="glass-panel page-panel" hidden>
+            <button type="button" class="link-btn" id="back">← All services</button>
+            <h2 id="d-title"></h2>
+            <p id="d-summary" class="muted"></p>
+
+            <div id="d-options" class="options-block"></div>
+            <div id="d-quote"></div>
+
+            <div class="request-box">
+                <h3>Send your request</h3>
+                <div id="d-login" class="hidden">
+                    <p>Log in or create a free account to send your request and follow its progress.</p>
+                    <a class="primary-btn as-link" id="d-login-link" href="index.html">Log in or sign up</a>
+                </div>
+                <form id="d-form" class="hidden">
+                    <div class="form-group">
+                        <label for="r-name">Full name</label>
+                        <input id="r-name" required maxlength="100" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="r-phone">Phone number (WhatsApp if you have it)</label>
+                        <input id="r-phone" required minlength="7" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
+                    </div>
+                    <div class="form-group">
+                        <label for="r-note">Anything we should know? (optional)</label>
+                        <textarea id="r-note" maxlength="1000" rows="3" placeholder="For example: my licence expired last month, I live in Ogbomoso"></textarea>
+                    </div>
+                    <p id="r-flash" class="flash" hidden></p>
+                    <button type="submit" class="primary-btn">Send request</button>
+                    <p class="muted small">We use your name and phone number only to handle this request.</p>
+                </form>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p class="footer-year">© <span>2026</span> Nigerian Driving CBT. Independent service, not affiliated with FRSC, VIO or any government agency.</p>
+        </footer>
+    </div>
+    <script type="module" src="js/services.js"></script>
+    <script type="module" src="js/track.js"></script>
+</body>
+</html>

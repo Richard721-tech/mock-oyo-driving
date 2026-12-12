@@ -1,7 +1,7 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { 
-    getAuth, 
-    createUserWithEmailAndPassword, 
+import { auth } from "./firebase.js";
+import { saveProfile, isAdmin } from "./data.js";
+import {
+    createUserWithEmailAndPassword,
     signInWithEmailAndPassword, 
     onAuthStateChanged, 
     signOut, 
@@ -9,20 +9,15 @@ import {
     updateProfile 
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
-// Firebase configuration from user
-const firebaseConfig = {
-  apiKey: "AIzaSyAtXQq87Af81kSvLLf3w-_-HSGso9ckvAQ",
-  authDomain: "nigeria-driving-cbt-mock-test.firebaseapp.com",
-  projectId: "nigeria-driving-cbt-mock-test",
-  storageBucket: "nigeria-driving-cbt-mock-test.firebasestorage.app",
-  messagingSenderId: "200032467860",
-  appId: "1:200032467860:web:d604d53d2b0dfeaa862d81",
-  measurementId: "G-DF5DXRRQFE"
-};
+// The Firebase connection lives in firebase.js (shared with the services, account
+// and admin pages).
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// After logging in, go back to the page that sent the person here (?next=...).
+// Only plain page names on this site are accepted, never another website.
+function nextPage() {
+    const n = new URLSearchParams(location.search).get("next") || "";
+    return /^[a-z-]+\.html(#[a-z0-9-]*)?$/.test(n) ? n : null;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements for Auth
@@ -122,6 +117,12 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 // Fully verified and logged in
                 if(resendRow) resendRow.classList.add('hidden');
+                // Keep a profile so the admin page can count users and see who asked for what.
+                const saved = saveProfile(user).catch((e) => console.warn("profile not saved", e.code ?? e.message));
+                isAdmin(user.uid).then((admin) => document.querySelectorAll('[data-admin-link]').forEach((a) => a.classList.toggle('hidden', !admin)));
+                const next = nextPage();
+                // Leaving the page would cut the profile save short, so wait for it (at most 4 s).
+                if (next) { Promise.race([saved, new Promise((r) => setTimeout(r, 4000))]).finally(() => { location.href = next; }); return; }
                 if(userGreeting) {
                     const firstName = user.displayName ? user.displayName.split(' ')[0] : 'User';
                     userGreeting.textContent = `Welcome back, ${firstName}!`;
