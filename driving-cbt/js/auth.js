@@ -1,5 +1,8 @@
 import { auth } from "./firebase.js";
 import { saveProfile, isAdmin } from "./data.js";
+import { loginMessage, signupMessage, lockedMessage } from "./auth-messages.js";
+import { latestTestMail, testBox } from "./test-mail.js";
+import { loginLock, countWrongPassword, clearLoginLock, WRONG_PASSWORD } from "./limits.js";
 import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword, 
@@ -103,6 +106,37 @@ document.addEventListener('DOMContentLoaded', () => {
         if(resendRow) resendRow.classList.remove('hidden');
     }
 
+    // Test mode on this computer only (?emulator=1 on localhost): the local login
+    // system never sends email, so put the verification link on the page instead.
+    // On the live site this does nothing.
+    async function showTestVerifyLink(email) {
+        const mail = await latestTestMail(email, 'VERIFY_EMAIL');
+        const box = mail && testBox(loginError);
+        if (!box) return;
+        box.textContent = 'Test mode: no email is sent on this computer. ';
+        const link = document.createElement('a');
+        link.href = '#';
+        link.textContent = `Verify ${email} now`;
+        link.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const done = await fetch(mail.oobLink).then((r) => r.ok, () => false);
+            box.textContent = done ? 'Email verified. You can log in now.' : 'That link no longer works. Click "Resend it" for a new one.';
+        });
+        box.append(link);
+    }
+
+    // "Forgot password?" takes the email already typed to the reset page.
+    const forgotLink = document.getElementById('forgot-link');
+    if (forgotLink) {
+        forgotLink.addEventListener('click', () => {
+            const email = document.getElementById('login-email').value.trim();
+            forgotLink.href = 'reset-password.html' + (email ? `?email=${encodeURIComponent(email)}` : '');
+        });
+    }
+    // Coming back from the reset page: fill in the email.
+    const emailFromLink = new URLSearchParams(location.search).get('email');
+    if (emailFromLink && document.getElementById('login-email')) document.getElementById('login-email').value = emailFromLink;
+
     // Handle Firebase Auth State Changes
     function renderAuthState(user) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -112,11 +146,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 // User exists but hasn't verified email
                 showError(loginError, 'Please verify your email address to log in. Check your inbox!');
                 showResendRow();
+                showTestVerifyLink(user.email);
                 signOut(auth);
                 if(loginScreen) loginScreen.classList.add('active');
             } else {
                 // Fully verified and logged in
                 if(resendRow) resendRow.classList.add('hidden');
+                document.getElementById('test-mail')?.remove();
                 // Keep a profile so the admin page can count users and see who asked for what.
                 const saved = saveProfile(user).catch((e) => console.warn("profile not saved", e.code ?? e.message));
                 isAdmin(user.uid).then((admin) => document.querySelectorAll('[data-admin-link]').forEach((a) => a.classList.toggle('hidden', !admin)));
@@ -136,10 +172,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     onAuthStateChanged(auth, (user) => {
-        // Signup / resend drive their own UI and clean up after themselves.
+        // Signup / login / resend drive their own UI and clean up after themselves.
         if (authFlowInProgress) return;
         renderAuthState(user);
     });
+
+    // Every password typed on this page goes through the wrong-password lock: refused
+    // while the email is locked, a wrong one is counted, and a right one clears the
+    // count (while still signed in, which the database requires).
+    async function signInChecked(email, password) {
+        const lock = await loginLock(email);
+        if (lock.until) throw Object.assign(new Error('locked'), { code: 'app/locked', until: lock.until });
+        let userCredential;
+        try {
+            userCredential = await signInWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+            if (WRONG_PASSWORD.has(error.code)) {
+                const until = await countWrongPassword(email);
+                if (until) throw Object.assign(new Error('locked'), { code: 'app/locked', until });
+            }
+            throw error;
+        }
+        if (lock.known) await clearLoginLock(email);
+        return userCredential;
+    }
+    const signInProblem = (error) => error.code === 'app/locked' ? lockedMessage(error.until) : loginMessage(error.code);
 
     // Handle Signup
     if(signupForm) {
@@ -161,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const btn = signupForm.querySelector('button');
+            const btn = signupForm.querySelector('button[type=submit]');
             btn.disabled = true;
             btn.textContent = 'Creating account...';
             authFlowInProgress = true;
@@ -194,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (emailSent) {
                     showError(loginError, 'Account created! Please check your email to verify your account before logging in.', true);
+                    showTestVerifyLink(email);
                 } else {
                     showError(loginError, 'Account created, but we could not send the verification email. Enter your details below and use "Resend it".');
                 }
@@ -201,13 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } catch (error) {
                 console.error("Signup error:", error);
-                if (error.code === 'auth/email-already-in-use') {
-                    showError(signupError, 'An account with this email already exists.');
-                } else if (error.code === 'auth/weak-password') {
-                    showError(signupError, 'Password should be at least 6 characters.');
-                } else {
-                    showError(signupError, error.message);
-                }
+                showError(signupError, signupMessage(error.code));
             } finally {
                 authFlowInProgress = false;
                 btn.disabled = false;
@@ -229,21 +281,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const btn = loginForm.querySelector('button');
+            const btn = loginForm.querySelector('button[type=submit]');
             btn.disabled = true;
             btn.textContent = 'Logging in...';
+            authFlowInProgress = true;
 
             try {
-                await signInWithEmailAndPassword(auth, email, password);
-                // onAuthStateChanged will automatically handle the screen switch
+                const userCredential = await signInChecked(email, password);
+                authFlowInProgress = false;
+                renderAuthState(userCredential.user);
             } catch (error) {
                 console.error("Login error:", error);
-                if (error.code === 'auth/invalid-credential') {
-                    showError(loginError, 'Invalid email or password.');
-                } else {
-                    showError(loginError, error.message);
-                }
+                // A wrong email, a wrong password or a mistyped email all read the same.
+                showError(loginError, signInProblem(error));
             } finally {
+                authFlowInProgress = false;
                 btn.disabled = false;
                 btn.textContent = 'Log In';
             }
@@ -269,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
             authFlowInProgress = true;
 
             try {
-                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const userCredential = await signInChecked(email, password);
 
                 if (userCredential.user.emailVerified) {
                     // Nothing to resend, they are already good to go.
@@ -282,16 +334,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 await sendEmailVerification(userCredential.user);
                 await signOut(auth);
                 showError(loginError, 'Verification email sent. Check your inbox, including the spam folder.', true);
+                showTestVerifyLink(email);
 
             } catch (error) {
                 console.error("Resend verification error:", error);
-                if (error.code === 'auth/invalid-credential') {
-                    showError(loginError, 'Invalid email or password.');
-                } else if (error.code === 'auth/too-many-requests') {
-                    showError(loginError, 'Too many attempts. Please wait a few minutes before trying again.');
-                } else {
-                    showError(loginError, error.message);
-                }
+                showError(loginError, signInProblem(error));
                 if (auth.currentUser) await signOut(auth);
             } finally {
                 authFlowInProgress = false;

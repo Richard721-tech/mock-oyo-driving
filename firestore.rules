@@ -10,6 +10,11 @@ rules_version = '2';
 //                confirmed price) only the admin changes
 //   reminders    each person their own; the admin reads all
 //   visits       anyone adds exactly one view (and at most one visitor); only the admin reads
+//   resetLimits  password reset links: at most 3 per email address in 24 hours
+//   loginLocks   5 wrong passwords within 6 hours lock logging in with that email for
+//                6 hours; a password reset unlocks it
+// Both limit collections are named by a one-way code (SHA-256) of the email address,
+// never the address itself. To change a number, change it here and in js/limits.js.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -75,6 +80,62 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    function emailCode(key) { return key.matches('^[0-9a-f]{64}$'); }
+
+    // Each request for a password reset link is counted here before the email is sent:
+    // when the 24-hour window started and how many links were asked for in it.
+    // Nobody can read these.
+    match /resetLimits/{key} {
+      function resetWindow() { return duration.value(24, 'h'); }
+      function newWindow() {
+        return onlyKeys(['windowStart', 'count'])
+          && request.resource.data.windowStart == request.time && request.resource.data.count == 1;
+      }
+      allow read, delete: if false;
+      allow create: if emailCode(key) && newWindow();
+      allow update: if (newWindow() && request.time >= resource.data.windowStart + resetWindow())
+        || (onlyKeys(['windowStart', 'count'])
+            && request.resource.data.windowStart == resource.data.windowStart
+            && request.time < resource.data.windowStart + resetWindow()
+            && request.resource.data.count == resource.data.count + 1
+            && request.resource.data.count <= 3);
+    }
+
+    // Wrong passwords: when the 6-hour window started, how many wrong passwords in it,
+    // and when the 5th one locked the email (null while not locked). The login page
+    // reads it before trying a password. Only someone signed in with that very email
+    // (after a right password or a password reset) can remove it.
+    match /loginLocks/{key} {
+      function lockTime() { return duration.value(6, 'h'); }
+      function firstFail() {
+        return onlyKeys(['windowStart', 'fails', 'lockedAt'])
+          && request.resource.data.windowStart == request.time
+          && request.resource.data.fails == 1 && request.resource.data.lockedAt == null;
+      }
+      function runOut() {
+        return (resource.data.lockedAt == null && request.time >= resource.data.windowStart + lockTime())
+          || (resource.data.lockedAt != null && request.time >= resource.data.lockedAt + lockTime());
+      }
+      function nextFail() {
+        let n = request.resource.data.fails;
+        return onlyKeys(['windowStart', 'fails', 'lockedAt'])
+          && resource.data.lockedAt == null
+          && request.time < resource.data.windowStart + lockTime()
+          && request.resource.data.windowStart == resource.data.windowStart
+          && n == resource.data.fails + 1
+          && ((n < 5 && request.resource.data.lockedAt == null) || (n == 5 && request.resource.data.lockedAt == request.time));
+      }
+      function ownEmail() {
+        return signedIn() && request.auth.token.email is string
+          && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == key;
+      }
+      allow get: if true;
+      allow list: if false;
+      allow create: if emailCode(key) && firstFail();
+      allow update: if (firstFail() && runOut()) || nextFail();
+      allow delete: if ownEmail();
     }
 
     match /visits/{id} {

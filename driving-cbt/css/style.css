@@ -1325,3 +1325,13 @@ tr.expired td { color: #fca5a5; }
 }
 .req-card a, .admin-table a { color: #93c5fd; }
 .req-card a:hover, .admin-table a:hover { color: #bfdbfe; }
+
+/* Test mode on this computer only: the verification link shown in place of an email. */
+.test-verify { margin-top: 10px; padding: 10px 12px; border: 1px dashed #b45309; border-radius: 8px; background: #fffbeb; color: #78350f; font-size: 0.9rem; }
+.test-verify a { color: #1d4ed8; font-weight: 600; word-break: break-all; }
+
+/* Login: "Forgot password?" link, and the reset-password page. */
+.forgot-row { text-align: right; margin: -0.4rem 0 0.8rem; font-size: 0.9rem; }
+.forgot-row a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+.forgot-row a:hover { text-decoration: underline; }
+a.primary-btn { display: block; box-sizing: border-box; text-align: center; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; margin-left: auto; margin-right: auto; }

@@ -21,6 +21,25 @@ costs money on the free plan.
    repository, and press **Publish**.
 
 Without this step the database refuses everything and the new pages show errors.
+Publish the rules **before** uploading new pages, and again whenever `firestore.rules`
+changes: the password limits below live in the rules, and without them every reset
+request is refused as "too many".
+
+### The password limits in the rules
+
+- **Reset links:** at most 3 per email address in 24 hours.
+- **Wrong passwords:** 5 within 6 hours lock logging in with that email for 6 hours.
+  The login page says when the lock ends. Setting a new password with "Forgot
+  password?" unlocks it at once.
+- Both count every email typed, with or without an account, so they never show who
+  is registered. Email addresses are stored only as a one-way code.
+- To change a number, change it in `firestore.rules` and in `driving-cbt/js/limits.js`.
+
+These limits cover everything done through the website. The site has no server of its
+own, so someone using Firebase's sign-in service directly is held back only by
+Firebase's own protection against repeated guessing (it blocks a device that tries
+too often). A limit that also covers that route needs Firebase's paid "Blaze" plan
+with a small server function.
 
 ## 3. Make your account the admin
 
@@ -42,6 +61,23 @@ On the admin page, open **Prices**, check the numbers, fill in what you know, an
 press **Save prices**. Until the first save the website shows the starting prices
 built into the code (`driving-cbt/js/default-prices.js`).
 
+## 5. Password reset and verification emails (optional, recommended)
+
+"Forgot password?" works without this step: Firebase emails a link to its own plain
+page where people type a new password. These settings make the emails open this
+website's own page instead, and say who they are from.
+
+1. **Build → Authentication → Settings → Authorized domains → Add domain**:
+   `richard721-tech.github.io`. Then the email's "Continue" button returns people to
+   the login page.
+2. **Build → Authentication → Templates → Password reset**, press the pencil, then
+   **Customize action URL** and enter
+   `https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/reset-password.html`
+   and save. This one setting is shared by all the email templates, so the
+   verification email opens the same page too; the page handles both.
+3. While there, set the **Sender name** (for example your business name) so the emails
+   are easy to recognise. Tell customers to check their spam folder.
+
 ## Free plan limits
 
 The free Firestore plan allows 50,000 reads and 20,000 writes a day. Each page view
@@ -61,7 +97,8 @@ npm run test:rules        # the database rules, against the real Firestore emula
 npm run test:e2e          # the whole flow in Edge: customer request, admin, prices
 ```
 
-To try the pages by hand against the local emulators: `npm run emulators` in one
-window, `node tests/serve.mjs` in another, then open
-http://localhost:5500/services.html?emulator=1 (the `?emulator=1` switch only works on
-localhost, never on the live site).
+To try the site by hand on this computer, double-click `start-local.cmd`. It starts
+the local test database and web server, adds sample accounts (owner@test.local /
+owner123 is the admin) and opens http://localhost:5500/index.html?emulator=1. Keep
+its window open while testing; closing it stops everything and clears the test data.
+The `?emulator=1` switch only works on localhost, never on the live site.
