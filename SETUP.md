@@ -87,6 +87,29 @@ on some projects (error `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`); that is fine, skip
 3. While there, set the **Sender name** (for example your business name) so the emails
    are easy to recognise. Tell customers to check their spam folder.
 
+## 6. App Check (keeps bots out)
+
+The website asks reCAPTCHA v3 for a pass in the background (no puzzle for visitors;
+a small reCAPTCHA badge shows in the corner) and sends it with every request to
+Firebase. Once App Check is enforced, Firebase refuses requests without a valid pass,
+so a script that skips the website cannot sign in or touch the database.
+
+1. The reCAPTCHA key (label Sorted9ja, Score based v3, domain
+   `richard721-tech.github.io`) was made at google.com/recaptcha/admin. Its **site
+   key** is in `driving-cbt/js/firebase.js`; the **secret key** goes only into
+   Firebase, never into the website.
+2. **Security → App Check → Apps**, open the web app, choose **reCAPTCHA**, paste the
+   secret key and save.
+3. Wait a day or two, then open **Security → App Check → APIs**. When nearly all
+   requests for Cloud Firestore and Authentication show as verified, press
+   **Enforce** on each. Unverified ones are old tabs or bots.
+4. If the site moves to its own domain, add that domain to the reCAPTCHA key first
+   (google.com/recaptcha/admin → the key → Settings); with App Check enforced, the site
+   does not work on an address the key does not list.
+
+Testing on this computer (localhost) leaves App Check off, because the key only works
+on the live address.
+
 ## Free plan limits
 
 The free Firestore plan allows 50,000 reads and 20,000 writes a day. Each page view

@@ -4,10 +4,11 @@
 // hours; setting a new password through "Forgot password?" unlocks it.
 // The same numbers are in firestore.rules; change both together.
 // Each email address is stored only as a one-way code (SHA-256), never as the address.
-import { db, auth } from "./firebase.js";
+import { db, auth, appCheck } from "./firebase.js";
 import {
     doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
 
 export const LOCK_AFTER = 5, LOCK_HOURS = 6;
 const HOUR = 3600000;
@@ -52,8 +53,13 @@ export async function passwordChangedSince(user, since) {
     try {
         const emu = auth.emulatorConfig;   // the local test system, when testing on this computer
         const host = emu ? `${emu.protocol}://${emu.host}:${emu.port}/identitytoolkit.googleapis.com` : "https://identitytoolkit.googleapis.com";
+        // This call goes to Firebase directly, so it carries the App Check pass itself
+        // (see firebase.js); without it Firebase refuses it once App Check is enforced.
+        const headers = { "content-type": "application/json" };
+        const pass = appCheck && await soon(getToken(appCheck)).then((t) => t.token, () => null);
+        if (pass) headers["X-Firebase-AppCheck"] = pass;
         const res = await soon(fetch(`${host}/v1/accounts:lookup?key=${auth.app.options.apiKey}`, {
-            method: "POST", headers: { "content-type": "application/json" },
+            method: "POST", headers,
             body: JSON.stringify({ idToken: await user.getIdToken() }),
         }));
         const setAt = Number((await res.json()).users?.[0]?.passwordUpdatedAt);

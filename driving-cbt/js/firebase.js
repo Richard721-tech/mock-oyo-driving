@@ -2,6 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getFirestore, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyAtXQq87Af81kSvLLf3w-_-HSGso9ckvAQ",
@@ -25,6 +26,17 @@ try {
 export const EMULATOR = emu;
 
 export const app = initializeApp(EMULATOR ? { ...firebaseConfig, projectId: "demo-oyo" } : firebaseConfig);
+
+// App Check: every request to Firebase carries a pass showing it came from this website,
+// so a script that skips the website can be refused once App Check is enforced in the
+// Firebase console. reCAPTCHA v3 makes the pass quietly; visitors solve no puzzle. The
+// key only works on the live address, so testing on this computer leaves it off.
+const RECAPTCHA_SITE_KEY = "6LccvUguAAAAADKvp-oiLrfeH9fsSAu_HQmSYO40";
+export const appCheck = local ? null : initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+    isTokenAutoRefreshEnabled: true,
+});
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 if (EMULATOR) {
