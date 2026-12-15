@@ -1,7 +1,7 @@
 // Login and password messages for every error code, including the ones only the live
 // Firebase project sends (the local test system sends the older codes).
 // Run: node tests/messages.test.mjs
-import { loginMessage, signupMessage, resetRequestMessage, linkMessage, newPasswordMessage, looksLikeEmail, INVALID_LOGIN, lockedMessage, resetLimitMessage } from "../driving-cbt/js/auth-messages.js";
+import { loginMessage, signupMessage, resetRequestMessage, linkMessage, newPasswordMessage, looksLikeEmail, INVALID_LOGIN, lockedMessage, deviceBlockedMessage } from "../driving-cbt/js/auth-messages.js";
 
 let bad = 0;
 const eq = (name, got, want) => {
@@ -40,8 +40,11 @@ eq("UTC still the same day but Nigeria already tomorrow", lockedMessage(at("2026
     `Too many wrong passwords. Logging in with this email is locked until 12:10 am tomorrow. ${unlock}`);
 eq("lock started just after midnight in Nigeria", lockedMessage(at("2026-12-15T05:05:00Z"), at("2026-12-14T23:05:00Z")),
     `Too many wrong passwords. Logging in with this email is locked until 6:05 am. ${unlock}`);
-eq("reset limit message", resetLimitMessage(3, 24),
-    "Too many reset requests for this email. You can ask for 3 links in 24 hours. Please use the newest email we sent, or try again later.");
+
+eq("device block ending the same day", deviceBlockedMessage(at("2026-12-15T17:00:00Z"), at("2026-12-15T07:00:00Z")),
+    "Too many failed logins for different accounts on this device. Logging in from this device is blocked until 6:00 pm.");
+eq("device block ending the next day in Nigeria", deviceBlockedMessage(at("2026-12-16T05:30:00Z"), at("2026-12-15T19:30:00Z")),
+    "Too many failed logins for different accounts on this device. Logging in from this device is blocked until 6:30 am tomorrow.");
 
 console.log(bad ? `${bad} FAILED` : "all message cases pass");
 process.exitCode = bad ? 1 : 0;

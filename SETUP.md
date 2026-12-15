@@ -22,20 +22,28 @@ costs money on the free plan.
 
 Without this step the database refuses everything and the new pages show errors.
 Publish the rules **before** uploading new pages, and again whenever `firestore.rules`
-changes: the password limits below live in the rules, and without them every reset
-request is refused as "too many".
+changes: the login lock below lives in the rules, and without them wrong passwords
+cannot be counted.
 
-### The password limits in the rules
+### The login lock in the rules
 
-- **Reset links:** at most 3 per email address in 24 hours.
 - **Wrong passwords:** 5 within 6 hours lock logging in with that email for 6 hours.
   The login page says when the lock ends. Setting a new password with "Forgot
-  password?" unlocks it at once.
-- Both count every email typed, with or without an account, so they never show who
+  password?" unlocks it at once, whichever page the reset email opens.
+- It counts every email typed, with or without an account, so it never shows who
   is registered. Email addresses are stored only as a one-way code.
 - To change a number, change it in `firestore.rules` and in `driving-cbt/js/limits.js`.
+- Reset emails are not limited by the website; Firebase limits how many it sends.
 
-These limits cover everything done through the website. The site has no server of its
+### The block on each device
+
+Wrong passwords for 3 different emails within 10 hours block logging in from that
+browser for 10 hours; a right password forgets that email's wrong ones. It is kept in
+the browser itself (the site cannot see IP addresses), so it holds back someone trying
+accounts by hand on the website; a private window or cleared browser data gets past
+it. The numbers are in `driving-cbt/js/device-guard.js`.
+
+The lock and the block cover everything done through the website. The site has no server of its
 own, so someone using Firebase's sign-in service directly is held back only by
 Firebase's own protection against repeated guessing (it blocks a device that tries
 too often). A limit that also covers that route needs Firebase's paid "Blaze" plan
@@ -61,11 +69,12 @@ On the admin page, open **Prices**, check the numbers, fill in what you know, an
 press **Save prices**. Until the first save the website shows the starting prices
 built into the code (`driving-cbt/js/default-prices.js`).
 
-## 5. Password reset and verification emails (optional, recommended)
+## 5. Password reset and verification emails (optional)
 
-"Forgot password?" works without this step: Firebase emails a link to its own plain
-page where people type a new password. These settings make the emails open this
-website's own page instead, and say who they are from.
+Everything works without this step: the emails open Firebase's own plain page, and a
+password set there still unlocks the login lock. These settings make the emails open
+this website's own page instead, and say who they are from. Firebase refuses step 2
+on some projects (error `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`); that is fine, skip it.
 
 1. **Build → Authentication → Settings → Authorized domains → Add domain**:
    `richard721-tech.github.io`. Then the email's "Continue" button returns people to

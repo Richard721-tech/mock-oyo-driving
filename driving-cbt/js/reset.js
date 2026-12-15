@@ -9,9 +9,9 @@ import {
     sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, applyActionCode,
     signInWithEmailAndPassword, signOut,
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { resetRequestMessage, linkMessage, newPasswordMessage, looksLikeEmail, resetLimitMessage } from "./auth-messages.js";
+import { resetRequestMessage, linkMessage, newPasswordMessage, looksLikeEmail } from "./auth-messages.js";
 import { latestTestMail, testBox } from "./test-mail.js";
-import { countResetRequest, clearLoginLock, RESET_LIMIT, RESET_HOURS } from "./limits.js";
+import { clearLoginLock } from "./limits.js";
 
 const $ = (id) => document.getElementById(id);
 const steps = { request: $("request-step"), password: $("password-step"), done: $("done-step") };
@@ -61,11 +61,6 @@ $("request-form").addEventListener("submit", async (e) => {
     btn.textContent = "Sending...";
     document.getElementById("test-mail")?.remove();
     try {
-        // Every request counts, for any email, so the limit says nothing about who has an account.
-        if (!(await countResetRequest(email))) {
-            say(msg, resetLimitMessage(RESET_LIMIT, RESET_HOURS));
-            return;
-        }
         await sendResetLink(email);
         sent(email);
     } catch (error) {

@@ -116,36 +116,13 @@ await t("the admin reads the visit counts", (async () => {
     if (s.data().views !== 3 || s.data().visitors !== 2) throw new Error(`counts ${JSON.stringify(s.data())}`);
 })());
 
-// Limits are kept under a one-way code of the email address, never the address.
+// Lock records are kept under a one-way code of the email address, never the address.
 const code = (email) => createHash("sha256").update(email.toLowerCase()).digest("hex");
 const ago = (hours) => Timestamp.fromMillis(Date.now() - hours * 3600000);
 const prefill = (path, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), ...path), data));
 
-// Password reset links: 3 per email address in 24 hours
-const rl = (c, key) => doc(c, "resetLimits", key);
-const fresh = () => ({ windowStart: serverTimestamp(), count: 1 });
-const r1 = code("ada@example.com"), r2 = code("bayo@example.com");
-await t("the first reset request is counted", assertSucceeds(setDoc(rl(stranger, r1), fresh())));
-await t("a second reset request", assertSucceeds(updateDoc(rl(stranger, r1), { count: increment(1) })));
-await t("a third reset request", assertSucceeds(updateDoc(rl(stranger, r1), { count: increment(1) })));
-await t("a fourth within 24 hours is refused", assertFails(updateDoc(rl(stranger, r1), { count: increment(1) })));
-await t("...and so is starting the count again early", assertFails(setDoc(rl(stranger, r1), fresh())));
-await t("another email has its own count", assertSucceeds(setDoc(rl(stranger, r2), fresh())));
-await t("the count cannot be lowered", assertFails(updateDoc(rl(stranger, r2), { count: 0 })));
-await t("the count cannot jump by two", assertFails(updateDoc(rl(stranger, r2), { count: increment(2) })));
-await t("the window cannot be moved", assertFails(updateDoc(rl(stranger, r2), { count: increment(1), windowStart: Timestamp.fromMillis(Date.now() + 86400000) })));
-await t("a count cannot start at 0", assertFails(setDoc(rl(stranger, code("c@example.com")), { windowStart: serverTimestamp(), count: 0 })));
-await t("a count cannot start in the past", assertFails(setDoc(rl(stranger, code("c@example.com")), { windowStart: ago(30), count: 1 })));
-await t("no other data (such as the address) can be stored", assertFails(setDoc(rl(stranger, code("c@example.com")), { ...fresh(), email: "c@example.com" })));
-await t("a record must be named by a code, not the address", assertFails(setDoc(rl(stranger, "ada@example.com"), fresh())));
-await t("nobody can read the reset counts", assertFails(getDoc(rl(stranger, r1))));
-await t("not even the admin", assertFails(getDoc(rl(admin, r1))));
-await t("nobody can delete a reset count", assertFails(deleteDoc(rl(admin, r1))));
-await prefill(["resetLimits", r1], { windowStart: ago(23.9), count: 3 });
-await t("23.9 hours after the first link the limit still holds", assertFails(setDoc(rl(stranger, r1), fresh())));
-await prefill(["resetLimits", r1], { windowStart: ago(24.1), count: 3 });
-await t("an old window cannot be added to", assertFails(updateDoc(rl(stranger, r1), { count: increment(1) })));
-await t("after 24 hours the count starts again", assertSucceeds(setDoc(rl(stranger, r1), fresh())));
+// Reset links are not counted any more: nothing can be stored where the counts were.
+await t("nothing can be written to the old reset counts", assertFails(setDoc(doc(stranger, "resetLimits", code("ada@example.com")), { windowStart: serverTimestamp(), count: 1 })));
 
 // Wrong passwords: 5 within 6 hours lock the email for 6 hours
 const ll = (c, key) => doc(c, "loginLocks", key);

@@ -10,10 +10,9 @@ rules_version = '2';
 //                confirmed price) only the admin changes
 //   reminders    each person their own; the admin reads all
 //   visits       anyone adds exactly one view (and at most one visitor); only the admin reads
-//   resetLimits  password reset links: at most 3 per email address in 24 hours
 //   loginLocks   5 wrong passwords within 6 hours lock logging in with that email for
 //                6 hours; a password reset unlocks it
-// Both limit collections are named by a one-way code (SHA-256) of the email address,
+// loginLocks records are named by a one-way code (SHA-256) of the email address,
 // never the address itself. To change a number, change it here and in js/limits.js.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -83,25 +82,6 @@ service cloud.firestore {
     }
 
     function emailCode(key) { return key.matches('^[0-9a-f]{64}$'); }
-
-    // Each request for a password reset link is counted here before the email is sent:
-    // when the 24-hour window started and how many links were asked for in it.
-    // Nobody can read these.
-    match /resetLimits/{key} {
-      function resetWindow() { return duration.value(24, 'h'); }
-      function newWindow() {
-        return onlyKeys(['windowStart', 'count'])
-          && request.resource.data.windowStart == request.time && request.resource.data.count == 1;
-      }
-      allow read, delete: if false;
-      allow create: if emailCode(key) && newWindow();
-      allow update: if (newWindow() && request.time >= resource.data.windowStart + resetWindow())
-        || (onlyKeys(['windowStart', 'count'])
-            && request.resource.data.windowStart == resource.data.windowStart
-            && request.time < resource.data.windowStart + resetWindow()
-            && request.resource.data.count == resource.data.count + 1
-            && request.resource.data.count <= 3);
-    }
 
     // Wrong passwords: when the 6-hour window started, how many wrong passwords in it,
     // and when the 5th one locked the email (null while not locked). The login page

@@ -59,19 +59,24 @@ export function newPasswordMessage(code) {
     return general(code) ?? "Could not change the password. Please try again.";
 }
 
-// Logging in is locked after too many wrong passwords. `until` is when the lock ends;
-// the time is shown in Nigerian time.
-export function lockedMessage(until, now = new Date()) {
+// When a lock or block ends, in Nigerian time: "8:00 pm", or "8:00 pm tomorrow".
+function endTime(until, now) {
     const zone = { timeZone: "Africa/Lagos" };
     const time = until.toLocaleTimeString("en-GB", { ...zone, hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s/g, " ");
     const sameDay = until.toLocaleDateString("en-CA", zone) === now.toLocaleDateString("en-CA", zone);
-    return `Too many wrong passwords. Logging in with this email is locked until ${time}${sameDay ? "" : " tomorrow"}. ` +
+    return `${time}${sameDay ? "" : " tomorrow"}`;
+}
+
+// Logging in with one email is locked after too many wrong passwords for it.
+export function lockedMessage(until, now = new Date()) {
+    return `Too many wrong passwords. Logging in with this email is locked until ${endTime(until, now)}. ` +
         'To unlock it now, set a new password with "Forgot password?".';
 }
 
-export function resetLimitMessage(limit, hours) {
-    return `Too many reset requests for this email. You can ask for ${limit} links in ${hours} hours. ` +
-        "Please use the newest email we sent, or try again later.";
+// Logging in from this device is blocked after wrong passwords for several emails.
+export function deviceBlockedMessage(until, now = new Date()) {
+    return "Too many failed logins for different accounts on this device. " +
+        `Logging in from this device is blocked until ${endTime(until, now)}.`;
 }
 
 // The same email check for every form: something@something.something, no spaces.

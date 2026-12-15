@@ -1,16 +1,15 @@
-// Limits that protect accounts. They are kept in the database (and enforced by
-// firestore.rules), so they hold whichever browser or phone is used:
-//  - at most RESET_LIMIT password reset links per email address in RESET_HOURS hours
-//  - LOCK_AFTER wrong passwords within LOCK_HOURS hours lock logging in with that email
-//    for LOCK_HOURS hours; setting a new password through "Forgot password?" unlocks it
+// The login lock that protects accounts. It is kept in the database (and enforced by
+// firestore.rules), so it holds whichever browser or phone is used: LOCK_AFTER wrong
+// passwords within LOCK_HOURS hours lock logging in with that email for LOCK_HOURS
+// hours; setting a new password through "Forgot password?" unlocks it.
 // The same numbers are in firestore.rules; change both together.
 // Each email address is stored only as a one-way code (SHA-256), never as the address.
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
 import {
-    doc, getDoc, setDoc, updateDoc, deleteDoc, increment, serverTimestamp,
+    doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-export const RESET_LIMIT = 3, RESET_HOURS = 24, LOCK_AFTER = 5, LOCK_HOURS = 6;
+export const LOCK_AFTER = 5, LOCK_HOURS = 6;
 const HOUR = 3600000;
 
 // Wrong-password answers from Firebase (the live site sends the first; the local test
@@ -32,35 +31,35 @@ function soon(promise, ms = 8000) {
 }
 const denied = (e) => e?.code === "permission-denied";
 
-// Count one request for a reset link. False when this email has used up its links.
-// If the database cannot be reached the request is allowed (the limit is a guard
-// against misuse, not a reason to stop someone resetting their password).
-export async function countResetRequest(email) {
-    const ref = doc(db, "resetLimits", await emailCode(email));
-    try {
-        await soon(setDoc(ref, { windowStart: serverTimestamp(), count: 1 }));   // first one, or the last window is over
-        return true;
-    } catch (e) {
-        if (!denied(e)) return true;
-    }
-    try {
-        await soon(updateDoc(ref, { count: increment(1) }));                     // another one inside the window
-        return true;
-    } catch (e) {
-        return !denied(e);
-    }
-}
-
 const lockEnd = (d) => (d?.lockedAt ? new Date(d.lockedAt.toMillis() + LOCK_HOURS * HOUR) : null);
 
-// The login lock for this email: { until: Date or null, known: whether a record exists }.
+// The login lock for this email: { until, since: when the lock ends and began (Dates,
+// both null while not locked), known: whether a record exists }.
 export async function loginLock(email) {
     try {
         const snap = await soon(getDoc(doc(db, "loginLocks", await emailCode(email))));
-        const until = lockEnd(snap.data());
-        return { until: until && until > new Date() ? until : null, known: snap.exists() };
+        const d = snap.data(), until = lockEnd(d), on = !!until && until > new Date();
+        return { until: on ? until : null, since: on ? d.lockedAt.toDate() : null, known: snap.exists() };
     } catch {
-        return { until: null, known: false };   // cannot check: Firebase's own protection still applies
+        return { until: null, since: null, known: false };   // cannot check: Firebase's own protection still applies
+    }
+}
+
+// Whether this signed-in account's password was set after `since`. Firebase records
+// when a password was last set, wherever it was set: this site's reset page or
+// Firebase's own page, which the reset email opens unless the owner changed it.
+export async function passwordChangedSince(user, since) {
+    try {
+        const emu = auth.emulatorConfig;   // the local test system, when testing on this computer
+        const host = emu ? `${emu.protocol}://${emu.host}:${emu.port}/identitytoolkit.googleapis.com` : "https://identitytoolkit.googleapis.com";
+        const res = await soon(fetch(`${host}/v1/accounts:lookup?key=${auth.app.options.apiKey}`, {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ idToken: await user.getIdToken() }),
+        }));
+        const setAt = Number((await res.json()).users?.[0]?.passwordUpdatedAt);
+        return Number.isFinite(setAt) && setAt > since.getTime();
+    } catch {
+        return false;   // cannot tell: the lock stays
     }
 }
 

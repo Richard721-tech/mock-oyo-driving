@@ -18,10 +18,12 @@ const C = { email: `Signup.${tag}@test.local`, pass: "signup123" };      // sign
 const L = { email: `locked.${tag}@test.local`, pass: "lock1234" };       // gets locked by wrong passwords
 const L2 = { email: `oldlock.${tag}@test.local`, pass: "lock1234" };     // locks that are almost / just over
 const M = { email: `other.${tag}@test.local`, pass: "other123" };        // a second email, never locked
-const D = { email: `limit.${tag}@test.local`, pass: "limit123" };        // uses up its reset links
+const D = { email: `limit.${tag}@test.local`, pass: "limit123" };        // asks for many reset links
+const L3 = { email: `elsewhere.${tag}@test.local`, pass: "lock1234" };   // locked, then resets on Firebase's own page
+const L4 = { email: `before.${tag}@test.local`, pass: "lock1234" };      // changes the password before the lock starts
 const INVALID = "Invalid email or password.";
+const DEVICE = /^Too many failed logins for different accounts on this device\. Logging in from this device is blocked until \d{1,2}:\d{2} [ap]m( tomorrow)?\.$/;
 const LOCKED = /^Too many wrong passwords\. Logging in with this email is locked until \d{1,2}:\d{2} [ap]m( tomorrow)?\. To unlock it now, set a new password with "Forgot password\?"\.$/;
-const LIMITED = "Too many reset requests for this email. You can ask for 3 links in 24 hours. Please use the newest email we sent, or try again later.";
 
 // The limit records in the database, read and written past the rules (as the owner would in the console).
 const FS = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
@@ -44,6 +46,13 @@ async function makeUser({ email, pass }, verified) {
 const lookup = async (email) => ((await post(`projects/${P}/accounts:query`, {}, true)).userInfo ?? []).find((u) => u.email === email.toLowerCase());
 const mails = async (email, type) => ((await (await fetch(`${AUTH}/emulator/v1/projects/${P}/oobCodes`)).json()).oobCodes ?? [])
     .filter((c) => c.email === email.toLowerCase() && c.requestType === type);
+// A password reset done away from this website, as on Firebase's own reset page: ask for
+// the email, then use the code from its link directly.
+async function resetElsewhere(email, newPassword) {
+    await post("accounts:sendOobCode?key=x", { requestType: "PASSWORD_RESET", email });
+    const r = await post("accounts:resetPassword?key=x", { oobCode: (await mails(email, "PASSWORD_RESET")).at(-1)?.oobCode, newPassword });
+    if (!r.email) throw new Error(`could not reset ${email}: ${JSON.stringify(r)}`);
+}
 
 let bad = 0;
 const ok = (name, cond, extra = "") => {
@@ -58,22 +67,42 @@ const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
-// Type into the login form and return the message it shows.
-async function loginMessage(email, pass) {
-    usedEmails.add(email);
-    await page.evaluate(() => { document.getElementById("login-error").textContent = ""; });
-    await page.fill("#login-email", email);
-    await page.fill("#login-password", pass);
-    await page.click("#login-form button[type=submit]");
-    // Wait for a message, or for the page to log in (which a locked email must never do).
-    await page.waitForFunction(() => document.getElementById("login-error").textContent.trim() !== ""
+// Wait for a message under the login form, or for the page to log in (which a locked
+// email or a blocked device must never do), and return the message.
+async function answer(p) {
+    await p.waitForFunction(() => document.getElementById("login-error").textContent.trim() !== ""
         || document.querySelector("#landing-screen.active"), null, { timeout: 10000 });
-    if (await page.locator("#landing-screen.active").count()) { await logOut(); return "(logged in)"; }
-    return (await page.textContent("#login-error")).trim();
+    if (await p.locator("#landing-screen.active").count()) { await logOut(p); return "(logged in)"; }
+    return (await p.textContent("#login-error")).trim();
 }
-async function logOut() {
-    await page.click("#logout-btn");
-    await page.locator("#login-screen.active").waitFor({ timeout: 10000 });
+// Type into the login form of tab p and return the message it shows.
+async function tryLogin(p, email, pass) {
+    usedEmails.add(email);
+    await p.evaluate(() => { document.getElementById("login-error").textContent = ""; });
+    await p.fill("#login-email", email);
+    await p.fill("#login-password", pass);
+    await p.click("#login-form button[type=submit]");
+    return answer(p);
+}
+// The same in the main tab, which first forgets its device record so the tests of each
+// email's lock are not held up by the block on this device (those tests use tabs of
+// their own).
+async function loginMessage(email, pass) {
+    await page.evaluate(() => localStorage.removeItem("oyoLoginGuard"));
+    return tryLogin(page, email, pass);
+}
+// Use "Resend it" with an email and password typed in the login form of tab p.
+async function resendMessage(p, email, pass) {
+    usedEmails.add(email);
+    await p.evaluate(() => { document.getElementById("resend-row").classList.remove("hidden"); document.getElementById("login-error").textContent = ""; });
+    await p.fill("#login-email", email);
+    await p.fill("#login-password", pass);
+    await p.click("#resend-verification");
+    return answer(p);
+}
+async function logOut(p = page) {
+    await p.click("#logout-btn");
+    await p.locator("#login-screen.active").waitFor({ timeout: 10000 });
 }
 
 try {
@@ -172,7 +201,7 @@ try {
     ok("the same verification link a second time is refused", (await page.textContent("#done-title")).trim() === "Link not valid");
 
     // --- Wrong-password lock: 5 within 6 hours lock the email for 6 hours ---------
-    for (const who of [L, L2, M, D]) await makeUser(who, true);
+    for (const who of [L, L2, L3, L4, M, D]) await makeUser(who, true);
     await page.goto(`${BASE}/index.html?emulator=1`);
     for (let i = 1; i <= 4; i++) ok(`wrong password ${i} of 5 still says only "${INVALID}"`, (await loginMessage(L.email, `wrong-${i}`)) === INVALID);
     const fifth = await loginMessage(L.email, "wrong-5");
@@ -186,15 +215,8 @@ try {
     ok("even the right password is refused while locked", LOCKED.test(rightWhileLocked), JSON.stringify(rightWhileLocked));
     ok("...and nobody is logged in", (await page.locator("#landing-screen.active").count()) === 0);
     ok("the same email in capitals is locked too", LOCKED.test(await loginMessage(L.email.toUpperCase(), L.pass)));
-    await page.evaluate(() => { document.getElementById("resend-row").classList.remove("hidden"); document.getElementById("login-error").textContent = ""; });
-    await page.fill("#login-email", L.email);
-    await page.fill("#login-password", L.pass);
-    await page.click("#resend-verification");
-    await page.waitForFunction(() => document.getElementById("login-error").textContent.trim() !== ""
-        || document.querySelector("#landing-screen.active"), null, { timeout: 10000 });
-    const viaResend = (await page.locator("#landing-screen.active").count()) ? "(logged in)" : (await page.textContent("#login-error")).trim();
+    const viaResend = await resendMessage(page, L.email, L.pass);
     ok('"Resend it" cannot be used to get past the lock', LOCKED.test(viaResend), JSON.stringify(viaResend));
-    if (viaResend === "(logged in)") await logOut();
     await page.fill("#login-email", M.email);
     await page.fill("#login-password", M.pass);
     await page.click("#login-form button[type=submit]");
@@ -204,6 +226,8 @@ try {
     const nobody = `nolock.${tag}@test.local`;
     for (let i = 1; i <= 4; i++) await loginMessage(nobody, `wrong-${i}`);
     ok("an email with no account locks the same way (nothing given away)", LOCKED.test(await loginMessage(nobody, "wrong-5")));
+    await makeUser({ email: nobody, pass: "nobody123" }, true);
+    ok("...and whoever opens an account with it afterwards can log in", (await loginMessage(nobody, "nobody123")) === "(logged in)");
 
     // A right password clears earlier wrong ones.
     for (let i = 1; i <= 3; i++) await loginMessage(M.email, `wrong-${i}`);
@@ -218,8 +242,10 @@ try {
     ok("so 4 new wrong ones do not lock it (the count started again)", after.every((m) => m === INVALID), JSON.stringify(after));
 
     // The edges of the 6 hours (the records are set back in time, as if the clock had run).
+    // The account's password is newer than these made-up locks, so a wrong password probes them.
     await putRecord(`loginLocks/${code(L2.email)}`, { windowStart: hoursAgo(5.9), fails: { integerValue: "5" }, lockedAt: hoursAgo(5.9) });
-    ok("5.9 hours into a lock the right password is still refused", LOCKED.test(await loginMessage(L2.email, L2.pass)));
+    ok("5.9 hours into a lock a wrong password still gets the lock message", LOCKED.test(await loginMessage(L2.email, "wrong-6")));
+    ok("...and is not counted", (await getRecord(`loginLocks/${code(L2.email)}`))?.fails?.integerValue === "5");
     await putRecord(`loginLocks/${code(L2.email)}`, { windowStart: hoursAgo(6.1), fails: { integerValue: "5" }, lockedAt: hoursAgo(6.1) });
     await page.fill("#login-password", L2.pass);
     await page.click("#login-form button[type=submit]");
@@ -250,33 +276,73 @@ try {
     ok("...and the new password logs in at once", true);
     await logOut();
 
-    // --- Reset links: 3 per email address in 24 hours ------------------------------
-    await page.goto(`${BASE}/reset-password.html?emulator=1`);
-    const askLimited = async (email) => {
-        usedEmails.add(email);
-        await page.evaluate(() => { document.getElementById("request-msg").textContent = ""; });
-        await page.fill("#reset-email", email);
-        await page.click("#request-form button[type=submit]");
-        await page.waitForFunction(() => document.getElementById("request-msg").textContent.trim() !== "", null, { timeout: 10000 });
-        return { msg: (await page.textContent("#request-msg")).trim(), box: await page.locator("#test-mail").count() };
+    // A new password set on Firebase's own reset page unlocks too.
+    for (let i = 1; i <= 4; i++) await loginMessage(L3.email, `wrong-${i}`);
+    ok("a third email is locked", LOCKED.test(await loginMessage(L3.email, "wrong-5")));
+    await resetElsewhere(L3.email, "elsewhere1");
+    ok("after a reset on Firebase's own page the old password gets the lock message", LOCKED.test(await loginMessage(L3.email, L3.pass)));
+    ok("...a wrong one too", LOCKED.test(await loginMessage(L3.email, "wrong-6")));
+    ok("...and neither is counted", (await getRecord(`loginLocks/${code(L3.email)}`))?.fails?.integerValue === "5");
+    ok("the new password logs in", (await loginMessage(L3.email, "elsewhere1")) === "(logged in)");
+    ok("...and removes the lock", (await getRecord(`loginLocks/${code(L3.email)}`)) === null);
+
+    // A password changed before the lock began does not unlock it.
+    for (let i = 1; i <= 2; i++) await loginMessage(L4.email, `wrong-${i}`);
+    await resetElsewhere(L4.email, "before123");
+    for (let i = 3; i <= 4; i++) await loginMessage(L4.email, `wrong-${i}`);
+    ok("5 wrong passwords lock even with a reset in between", LOCKED.test(await loginMessage(L4.email, "wrong-5")));
+    ok("a password set before the lock began is refused while locked", LOCKED.test(await loginMessage(L4.email, "before123")));
+    ok("...and nobody is logged in", (await page.locator("#landing-screen.active").count()) === 0);
+
+    // --- One device trying several emails: 3 emails with wrong passwords in 10 hours ---
+    const newDevice = async () => {
+        const p = await (await browser.newContext()).newPage();
+        p.on("pageerror", (e) => errors.push(e.message));
+        await p.goto(`${BASE}/index.html?emulator=1`);
+        return p;
     };
-    for (let i = 1; i <= 3; i++) ok(`reset request ${i} of 3 is sent`, /^If an account uses/.test((await ask(D.email)).msg));
-    ok("3 reset emails exist", (await mails(D.email, "PASSWORD_RESET")).length === 3);
-    const fourth = await askLimited(D.email);
-    ok("the 4th within 24 hours is refused", fourth.msg === LIMITED, JSON.stringify(fourth.msg));
-    ok("...no 4th email is sent", (await mails(D.email, "PASSWORD_RESET")).length === 3);
-    ok("...and no test link is shown", fourth.box === 0);
-    ok("the same email in capitals is refused too", (await askLimited(D.email.toUpperCase())).msg === LIMITED);
-    const stranger = `nolimit.${tag}@test.local`;
-    for (let i = 1; i <= 3; i++) await ask(stranger);
-    ok("an email with no account hits the same limit (nothing given away)", (await askLimited(stranger)).msg === LIMITED);
-    ok("another email still gets a link", /^If an account uses/.test((await ask(M.email)).msg));
-    await putRecord(`resetLimits/${code(D.email)}`, { windowStart: hoursAgo(23.9), count: { integerValue: "3" } });
-    ok("23.9 hours after the first link the limit still holds", (await askLimited(D.email)).msg === LIMITED);
-    await putRecord(`resetLimits/${code(D.email)}`, { windowStart: hoursAgo(24.1), count: { integerValue: "3" } });
-    ok("after 24 hours a new link can be sent", /^If an account uses/.test((await ask(D.email)).msg));
-    ok("...and it is sent", (await mails(D.email, "PASSWORD_RESET")).length === 4);
-    ok("the reset count holds no address", JSON.stringify(Object.keys((await getRecord(`resetLimits/${code(D.email)}`)) ?? {}).sort()) === '["count","windowStart"]');
+    const guard = async (p) => JSON.parse((await p.evaluate(() => localStorage.getItem("oyoLoginGuard"))) ?? "null");
+    const g = (n) => `guess${n}.${tag}@test.local`;
+    const dev = await newDevice();
+    ok("one device: a wrong password for a first email", (await tryLogin(dev, g(1), "guess-1")) === INVALID);
+    ok("...for a second email", (await tryLogin(dev, D.email, "guess-1")) === INVALID);
+    const again = [await tryLogin(dev, g(1), "guess-2"), await tryLogin(dev, D.email, "guess-2")];
+    ok("...more for those two still read only as wrong", again.every((m) => m === INVALID), JSON.stringify(again));
+    const third = await tryLogin(dev, g(2), "guess-1");
+    ok("a wrong password for a third email blocks the device", DEVICE.test(third), JSON.stringify(third));
+    ok("...and still counts towards that email's own lock", (await getRecord(`loginLocks/${code(g(2))}`))?.fails?.integerValue === "1");
+    const left = (await guard(dev))?.until - Date.now();
+    ok("...for 10 hours", Math.abs(left - 10 * 3600000) < 120000, `${(left / 3600000).toFixed(3)} h`);
+    ok("...and the device record holds no email address", !JSON.stringify(await guard(dev)).includes("@"));
+    ok("while blocked, the right password of another account is refused", DEVICE.test(await tryLogin(dev, M.email, M.pass)));
+    ok("...and nobody is logged in", (await dev.locator("#landing-screen.active").count()) === 0);
+    ok('...and "Resend it" is refused too', DEVICE.test(await resendMessage(dev, M.email, M.pass)));
+    ok("a wrong password for a fourth email is refused the same way", DEVICE.test(await tryLogin(dev, g(6), "guess-1")));
+    ok("...without even being tried (nothing is counted for it)", (await getRecord(`loginLocks/${code(g(6))}`)) === null);
+    const other = await newDevice();
+    ok("another device still logs in with that account", (await tryLogin(other, M.email, M.pass)) === "(logged in)");
+    await other.context().close();
+    await dev.evaluate(() => {
+        const g = JSON.parse(localStorage.getItem("oyoLoginGuard"));
+        localStorage.setItem("oyoLoginGuard", JSON.stringify({ ...g, until: Date.now() - 1000 }));
+    });
+    ok("when the 10 hours are over the blocked device logs in again", (await tryLogin(dev, M.email, M.pass)) === "(logged in)");
+    await dev.context().close();
+    const dev2 = await newDevice();
+    const typos = [await tryLogin(dev2, `typo1.${tag}`, "x1"), await tryLogin(dev2, `typo2.${tag}`, "x2"), await tryLogin(dev2, `typo3.${tag}`, "x3")];
+    ok("three mistyped addresses (no @) do not block the device", typos.every((m) => m === INVALID), JSON.stringify(typos));
+    await tryLogin(dev2, g(3), "guess-1");
+    await tryLogin(dev2, D.email, "guess-3");
+    ok("a right password after wrong ones logs in", (await tryLogin(dev2, D.email, D.pass)) === "(logged in)");
+    ok("...and that email no longer counts towards the device block", (await tryLogin(dev2, g(4), "guess-1")) === INVALID);
+    ok("...while the other email still does", DEVICE.test(await tryLogin(dev2, g(5), "guess-1")));
+    await dev2.context().close();
+
+    // --- Reset links are not limited ------------------------------------------------
+    await page.goto(`${BASE}/reset-password.html?emulator=1`);
+    for (let i = 1; i <= 5; i++) ok(`reset request ${i} for the same email is sent`, /^If an account uses/.test((await ask(D.email)).msg));
+    ok("...and 5 reset emails exist", (await mails(D.email, "PASSWORD_RESET")).length === 5);
+    ok("nothing about the requests is stored", (await getRecord(`resetLimits/${code(D.email)}`)) === null);
 
     // --- Sign-up in test mode: the verify link replaces the email -----------------
     await page.goto(`${BASE}/index.html?emulator=1`);
@@ -305,14 +371,12 @@ try {
     ok("no page errors", errors.length === 0, errors.join(" | "));
     await browser.close();
     if (server) await new Promise((r) => server.close(r));
-    for (const who of [A, B, C, L, L2, M, D]) {
-        usedEmails.add(who.email);
-        const u = await lookup(who.email).catch(() => null);
+    for (const who of [A, B, C, L, L2, L3, L4, M, D]) usedEmails.add(who.email);
+    for (const email of usedEmails) {
+        const u = await lookup(email).catch(() => null);
         if (u) await post(`projects/${P}/accounts:delete`, { localId: u.localId }, true);
+        await fetch(`${FS}/loginLocks/${code(email)}`, { method: "DELETE", headers: owner }).catch(() => {});
     }
-    for (const email of usedEmails)
-        for (const kind of ["loginLocks", "resetLimits"])
-            await fetch(`${FS}/${kind}/${code(email)}`, { method: "DELETE", headers: owner }).catch(() => {});
     console.log(bad ? `${bad} FAILED` : "all login cases pass");
     process.exitCode = bad ? 1 : 0;
 }

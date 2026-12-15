@@ -1,8 +1,9 @@
 import { auth } from "./firebase.js";
 import { saveProfile, isAdmin } from "./data.js";
-import { loginMessage, signupMessage, lockedMessage } from "./auth-messages.js";
+import { loginMessage, signupMessage, lockedMessage, deviceBlockedMessage } from "./auth-messages.js";
 import { latestTestMail, testBox } from "./test-mail.js";
-import { loginLock, countWrongPassword, clearLoginLock, WRONG_PASSWORD } from "./limits.js";
+import { loginLock, countWrongPassword, clearLoginLock, passwordChangedSince, emailCode, WRONG_PASSWORD } from "./limits.js";
+import { deviceBlock, countDeviceFail, forgetDeviceFails } from "./device-guard.js";
 import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword, 
@@ -21,6 +22,9 @@ function nextPage() {
     const n = new URLSearchParams(location.search).get("next") || "";
     return /^[a-z-]+\.html(#[a-z0-9-]*)?$/.test(n) ? n : null;
 }
+
+// This browser's own storage, for the device guard (null when the browser refuses it).
+const deviceStore = (() => { try { return window.localStorage; } catch { return null; } })();
 
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements for Auth
@@ -177,26 +181,40 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAuthState(user);
     });
 
-    // Every password typed on this page goes through the wrong-password lock: refused
-    // while the email is locked, a wrong one is counted, and a right one clears the
-    // count (while still signed in, which the database requires).
+    // Every password typed on this page goes through two guards.
+    //  - The lock on the email (in the database). While the email is locked every answer
+    //    reads the same and nothing is counted: only a password set after the lock began
+    //    (through "Forgot password?") gets in. Otherwise a wrong one is counted, and a
+    //    right one clears the count (while still signed in, which the database requires).
+    //  - The block on this device (device-guard.js): while blocked nothing is tried.
+    const refusal = (code, until) => Object.assign(new Error(code), { code, until });
     async function signInChecked(email, password) {
+        const blocked = deviceBlock(deviceStore);
+        if (blocked) throw refusal('app/device-blocked', blocked);
         const lock = await loginLock(email);
-        if (lock.until) throw Object.assign(new Error('locked'), { code: 'app/locked', until: lock.until });
         let userCredential;
         try {
             userCredential = await signInWithEmailAndPassword(auth, email, password);
         } catch (error) {
-            if (WRONG_PASSWORD.has(error.code)) {
-                const until = await countWrongPassword(email);
-                if (until) throw Object.assign(new Error('locked'), { code: 'app/locked', until });
-            }
+            if (!WRONG_PASSWORD.has(error.code)) throw lock.until ? refusal('app/locked', lock.until) : error;
+            const until = lock.until || await countWrongPassword(email);
+            const deviceUntil = countDeviceFail(deviceStore, await emailCode(email));
+            if (deviceUntil) throw refusal('app/device-blocked', deviceUntil);
+            if (until) throw refusal('app/locked', until);
             throw error;
         }
+        if (lock.until && !(await passwordChangedSince(userCredential.user, lock.since))) {
+            await signOut(auth);
+            throw refusal('app/locked', lock.until);
+        }
+        forgetDeviceFails(deviceStore, await emailCode(email));
         if (lock.known) await clearLoginLock(email);
         return userCredential;
     }
-    const signInProblem = (error) => error.code === 'app/locked' ? lockedMessage(error.until) : loginMessage(error.code);
+    const signInProblem = (error) =>
+        error.code === 'app/locked' ? lockedMessage(error.until)
+        : error.code === 'app/device-blocked' ? deviceBlockedMessage(error.until)
+        : loginMessage(error.code);
 
     // Handle Signup
     if(signupForm) {
