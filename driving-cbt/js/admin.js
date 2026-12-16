@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 let user = null, prices = null, draft = null, requests = [], reminders = [];
 const dayMinus = (n) => today(new Date(Date.now() - n * 86_400_000));
 const STATUS = { new: "New", active: "In progress", completed: "Completed", cancelled: "Cancelled" };
-const PAGES = { home: "CBT test (home)", "road-signs": "Road signs guide", services: "Services", account: "My account" };
+const PAGES = { home: "Home", cbt: "CBT practice test", "road-signs": "Road signs guide", services: "Services", account: "My account" };
 
 // ---------- tabs ----------
 document.querySelectorAll(".tab[data-tab]").forEach((b) => b.addEventListener("click", () => {
@@ -372,7 +372,7 @@ async function loadAll() {
 
 watchUser(async (u, admin) => {
     user = u;
-    if (!u) { $("locked-msg").innerHTML = `Log in with the owner's account to use this page. <a href="index.html?next=admin.html">Log in</a>`; return; }
+    if (!u) { $("locked-msg").innerHTML = `Log in with the owner's account to use this page. <a href="login.html?next=admin.html">Log in</a>`; return; }
     if (!admin) { $("locked-msg").textContent = "This account is not an admin. If this is the owner's account, follow the setup steps in SETUP.md to add it."; return; }
     $("locked").hidden = true;
     $("admin").hidden = false;

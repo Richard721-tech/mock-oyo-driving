@@ -1,35 +1,23 @@
 // The services page: the catalogue, a live price for the customer's choices, and
 // the request form.
 import { loadPrices, createRequest, getProfile, saveProfile } from "./data.js";
-import { quote, naira, defaultSteps } from "./pricing.js";
+import { quote, defaultSteps } from "./pricing.js";
 import { quoteHtml } from "./quote-view.js";
 import { CATEGORIES } from "./default-prices.js";
 import { esc, watchUser, loginHref, flash } from "./ui.js";
+import { serviceCard, activeServices } from "./service-card.js";
+import { serviceIcon } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
 let prices = null, user = null, current = null;
 const choices = { addons: [], row: "", columns: [] };
 
-function fromPrice(s) {
-    if (s.kind === "quote") return s.serviceFee != null && s.serviceFee !== "" ? `Our fee from ${naira(s.serviceFee)}` : "Price on request";
-    if (s.kind === "matrix") return "Price depends on your vehicle";
-    const q = quote(s, { addons: [] });
-    return q.complete ? `${naira(q.total)}${q.stageTotals.length > 1 ? ` in ${q.stageTotals.length} stages` : ""}` : "Price on request";
-}
-
 function renderCatalogue() {
-    const list = prices.services.filter((s) => s.active !== false).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    const list = activeServices(prices);
     const groups = Object.entries(CATEGORIES).map(([cat, name]) => [name, list.filter((s) => (s.category ?? "papers") === cat)]).filter(([, l]) => l.length);
     $("catalogue").innerHTML = groups.map(([name, l]) => `
         <h2 class="cat-title">${esc(name)}</h2>
-        <div class="service-grid">${l.map((s) => `
-            <article class="service-card">
-                <h3>${esc(s.title)}</h3>
-                <p class="muted">${esc(s.summary ?? "")}</p>
-                <p class="price-from">${esc(fromPrice(s))}</p>
-                <a class="secondary-btn as-link" href="#${esc(s.id)}">See price and request</a>
-            </article>`).join("")}
-        </div>`).join("");
+        <div class="service-grid">${l.map((s) => serviceCard(s)).join("")}</div>`).join("");
 }
 
 function renderOptions(s) {
@@ -68,6 +56,7 @@ function open(id) {
     current = s;
     choices.addons = []; choices.row = ""; choices.columns = s.kind === "matrix" ? s.columns.map((c) => c.id).filter((c) => c !== "hackney") : [];
     $("d-title").textContent = s.title;
+    $("d-icon").innerHTML = serviceIcon(s);
     $("d-summary").textContent = s.summary ?? "";
     renderOptions(s);
     renderQuote(s);
@@ -78,7 +67,7 @@ function open(id) {
 }
 
 $("back").addEventListener("click", () => { history.pushState("", "", location.pathname); $("detail").hidden = true; $("catalogue").closest("main").hidden = false; });
-window.addEventListener("hashchange", () => open(location.hash.slice(1)));
+window.addEventListener("hashchange", () => { if (prices) open(location.hash.slice(1)); });
 
 $("d-form").addEventListener("submit", async (e) => {
     e.preventDefault();

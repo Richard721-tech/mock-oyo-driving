@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in or sign up | Sorted9ja</title>
+    <meta name="description" content="Log in to Sorted9ja to send service requests, follow their progress and take the free CBT practice test.">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rubik+Glitch&display=swap&text=OR7richydos" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+            <nav class="site-nav" aria-label="Main">
+            <a href="services.html">Services</a>
+            <a href="cbt.html">CBT practice</a>
+            <a href="road-signs.html">Road signs</a>
+            <a href="account.html">My account</a>
+                <a href="admin.html" class="hidden" data-admin-link>Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-page">
+        <div id="login-screen" class="screen active auth-screen">
+            <div class="auth-box glass-panel">
+                <span class="brand-mark auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span>
+                <h2>Welcome back</h2>
+                <p class="subtitle">Log in to send requests, follow their progress and take the CBT practice test.</p>
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-email">Email address</label>
+                        <input type="email" id="login-email" required autocomplete="email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Your password">
+                            <button type="button" class="toggle-password" data-target="login-password" aria-label="Show or hide the password">👁️</button>
+                        </div>
+                    </div>
+                    <p class="forgot-row"><a href="reset-password.html" id="forgot-link">Forgot password?</a></p>
+                    <div id="login-error" class="error-message hidden" role="status"></div>
+                    <button type="submit" class="primary-btn full-width btn-lg">Log In</button>
+                </form>
+                <p class="auth-switch resend-row hidden" id="resend-row">Didn't get the verification email? <a href="#" id="resend-verification">Resend it</a></p>
+                <p class="auth-switch">Don't have an account? <a href="#" id="go-to-signup">Sign up free</a></p>
+            </div>
+        </div>
+
+        <div id="signup-screen" class="screen auth-screen">
+            <div class="auth-box glass-panel">
+                <span class="brand-mark auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span>
+                <h2>Create your free account</h2>
+                <p class="subtitle">One account for service requests, expiry reminders and the CBT practice test.</p>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full name</label>
+                        <input type="text" id="signup-name" required autocomplete="name" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email address</label>
+                        <input type="email" id="signup-email" required autocomplete="email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="signup-password" required autocomplete="new-password" placeholder="At least 6 characters">
+                            <button type="button" class="toggle-password" data-target="signup-password" aria-label="Show or hide the password">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm-password">Confirm password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="signup-confirm-password" required autocomplete="new-password" placeholder="Type it again">
+                            <button type="button" class="toggle-password" data-target="signup-confirm-password" aria-label="Show or hide the password">👁️</button>
+                        </div>
+                    </div>
+                    <div id="signup-error" class="error-message hidden" role="status"></div>
+                    <button type="submit" class="primary-btn full-width btn-lg">Sign Up</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" id="go-to-login">Log in</a></p>
+            </div>
+        </div>
+
+        <div id="welcome-screen" class="screen auth-screen">
+            <div class="auth-box glass-panel">
+                <span class="brand-mark auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span>
+                <h2>You're logged in</h2>
+                <p class="subtitle">Taking you back…</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-about">
+                <a class="brand brand-on-dark" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+                <p>Driver's licence, vehicle papers and more, handled for you in Oyo State. An independent service, not a government website.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <div>
+                    <h4>Services</h4>
+                    <a href="services.html#fresh-licence-3yr">New driver's licence</a>
+                    <a href="services.html#renew-licence-3yr">Licence renewal</a>
+                    <a href="services.html#vehicle-papers">Vehicle papers</a>
+                    <a href="services.html">All services and prices</a>
+                </div>
+                <div>
+                    <h4>Practice</h4>
+                    <a href="cbt.html">CBT practice test</a>
+                    <a href="road-signs.html">Road signs guide</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="account.html">My account</a>
+                    <a href="login.html">Log in or sign up</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>© Sorted9ja. Not affiliated with FRSC, VIO or any government agency.</p>
+            <div class="powered">
+                <p class="footer-powered">Powered by</p>
+                <div class="or7-badge" aria-label="OR7"><div class="or7-hex"><span class="or7-text">OR<span class="or7-seven">7</span></span></div></div>
+                <p class="footer-brand">richydos</p>
+            </div>
+        </div>
+    </footer>
+    <script type="module" src="js/auth.js"></script>
+</body>
+</html>

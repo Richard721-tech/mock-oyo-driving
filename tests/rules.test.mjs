@@ -110,6 +110,7 @@ await t("nobody can add 100 views at once", assertFails(setDoc(doc(stranger, "vi
 await t("nobody can reset the counter", assertFails(setDoc(doc(stranger, "visits", "2026-12-12__home"), { day: "2026-12-12", page: "home", views: 1, visitors: 1 })));
 await t("an unknown page name is refused", assertFails(v(stranger, "admin", true)));
 await t("the whole-site counter is accepted", assertSucceeds(v(stranger, "site", true)));
+await t("the CBT page counter is accepted", assertSucceeds(v(stranger, "cbt", true)));
 await t("a stranger cannot read the visit counts", assertFails(getDoc(doc(stranger, "visits", "2026-12-12__home"))));
 await t("the admin reads the visit counts", (async () => {
     const s = await assertSucceeds(getDoc(doc(admin, "visits", "2026-12-12__home")));

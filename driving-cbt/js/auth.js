@@ -1,5 +1,5 @@
 import { auth } from "./firebase.js";
-import { saveProfile, isAdmin } from "./data.js";
+import { saveProfile } from "./data.js";
 import { loginMessage, signupMessage, lockedMessage, deviceBlockedMessage } from "./auth-messages.js";
 import { latestTestMail, testBox } from "./test-mail.js";
 import { loginLock, countWrongPassword, clearLoginLock, passwordChangedSince, emailCode, WRONG_PASSWORD } from "./limits.js";
@@ -16,7 +16,7 @@ import {
 // The Firebase connection lives in firebase.js (shared with the services, account
 // and admin pages).
 
-// After logging in, go back to the page that sent the person here (?next=...).
+// After logging in, go back to the page that sent the person here (?next=...), or home.
 // Only plain page names on this site are accepted, never another website.
 function nextPage() {
     const n = new URLSearchParams(location.search).get("next") || "";
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements for Auth
     const loginScreen = document.getElementById('login-screen');
     const signupScreen = document.getElementById('signup-screen');
-    const landingScreen = document.getElementById('landing-screen');
+    const welcomeScreen = document.getElementById('welcome-screen');
     
     const loginForm = document.getElementById('login-form');
     const signupForm = document.getElementById('signup-form');
@@ -41,9 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginError = document.getElementById('login-error');
     const signupError = document.getElementById('signup-error');
     
-    const userGreeting = document.getElementById('user-greeting');
-    const logoutBtn = document.getElementById('logout-btn');
-
     const resendRow = document.getElementById('resend-row');
     const resendLink = document.getElementById('resend-verification');
 
@@ -159,20 +156,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 signOut(auth);
                 if(loginScreen) loginScreen.classList.add('active');
             } else {
-                // Fully verified and logged in
+                // Fully verified and logged in: say so, then go back.
                 if(resendRow) resendRow.classList.add('hidden');
                 document.getElementById('test-mail')?.remove();
+                if(welcomeScreen) welcomeScreen.classList.add('active');
                 // Keep a profile so the admin page can count users and see who asked for what.
                 const saved = saveProfile(user).catch((e) => console.warn("profile not saved", e.code ?? e.message));
-                isAdmin(user.uid).then((admin) => document.querySelectorAll('[data-admin-link]').forEach((a) => a.classList.toggle('hidden', !admin)));
-                const next = nextPage();
                 // Leaving the page would cut the profile save short, so wait for it (at most 4 s).
-                if (next) { Promise.race([saved, new Promise((r) => setTimeout(r, 4000))]).finally(() => { location.href = next; }); return; }
-                if(userGreeting) {
-                    const firstName = user.displayName ? user.displayName.split(' ')[0] : 'User';
-                    userGreeting.textContent = `Welcome back, ${firstName}!`;
-                }
-                if(landingScreen) landingScreen.classList.add('active');
+                Promise.race([saved, new Promise((r) => setTimeout(r, 4000))]).finally(() => { location.href = nextPage() || 'index.html'; });
             }
         } else {
             // Not logged in
@@ -370,19 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 authFlowInProgress = false;
                 resendLink.textContent = 'Resend it';
             }
-        });
-    }
-
-    // Handle Logout
-    if(logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            signOut(auth).then(() => {
-                if(loginForm) loginForm.reset();
-                if(signupForm) signupForm.reset();
-                if(resendRow) resendRow.classList.add('hidden');
-            }).catch((error) => {
-                console.error("Sign out error", error);
-            });
         });
     }
 });

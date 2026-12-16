@@ -29,7 +29,7 @@ function say(el, text, ok = false) {
 function finish(title, text, email) {
     $("done-title").textContent = title;
     $("done-text").textContent = text;
-    $("done-login").href = "index.html" + (email ? `?email=${encodeURIComponent(email)}` : "");
+    $("done-login").href = "login.html" + (email ? `?email=${encodeURIComponent(email)}` : "");
     show("done");
 }
 
@@ -78,7 +78,7 @@ $("request-form").addEventListener("submit", async (e) => {
 // address is not on the project's approved list yet, send the link without it.
 async function sendResetLink(email) {
     try {
-        await sendPasswordResetEmail(auth, email, { url: new URL("index.html", location.href).href });
+        await sendPasswordResetEmail(auth, email, { url: new URL("login.html", location.href).href });
     } catch (error) {
         if (!/continue-uri|unauthorized-domain/.test(error.code ?? "")) throw error;
         await sendPasswordResetEmail(auth, email);

@@ -84,7 +84,7 @@ on some projects (error `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`); that is fine, skip
    `https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/reset-password.html`
    and save. This one setting is shared by all the email templates, so the
    verification email opens the same page too; the page handles both.
-3. While there, set the **Sender name** (for example your business name) so the emails
+3. While there, set the **Sender name** (for example Sorted9ja) so the emails
    are easy to recognise. Tell customers to check their spam folder.
 
 ## 6. App Check (keeps bots out)

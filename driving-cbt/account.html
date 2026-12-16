@@ -3,43 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My account | Sorted9ja</title>
+    <meta name="description" content="Your Sorted9ja requests, document reminders and details.">
+    <meta name="theme-color" content="#064e3b">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0f172a">
-    <title>My account | Nigerian Driving CBT</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rubik+Glitch&display=swap&text=OR7richydos" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="account">
-    <div class="app-container wide">
-        <nav class="site-nav">
-            <a href="index.html">CBT test</a>
-            <a href="road-signs.html">Road signs</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+            <nav class="site-nav" aria-label="Main">
             <a href="services.html">Services</a>
-            <a href="account.html" class="current">My account</a>
-            <a href="admin.html" class="hidden" data-admin-link>Admin</a>
-            <a href="#" class="hidden" data-login-link>Log in</a>
-            <a href="#" class="hidden" data-logout-link>Log out</a>
-        </nav>
+            <a href="cbt.html">CBT practice</a>
+            <a href="road-signs.html">Road signs</a>
+            <a href="account.html" class="current" aria-current="page">My account</a>
+                <a href="admin.html" class="hidden" data-admin-link>Admin</a>
+            </nav>
+            <div class="header-actions">
+                <span class="greeting hidden" data-greeting></span>
+                <a href="login.html" class="primary-btn btn-sm" data-login-link>Log in</a>
+                <a href="#" class="secondary-btn btn-sm hidden" data-logout-link>Log out</a>
+            </div>
+        </div>
+    </header>
 
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <h1 id="hello">My account</h1>
+            <p class="subtitle">Your requests, your papers and your details in one place.</p>
+        </div>
+    </div>
+
+    <div class="app-container wide">
         <main class="glass-panel page-panel" id="signed-out" hidden>
-            <h1>My account</h1>
-            <p>Log in to see your requests and your document reminders.</p>
-            <a class="primary-btn as-link" href="index.html?next=account.html">Log in or sign up</a>
+            <h2>Log in to see your account</h2>
+            <p class="muted">Your requests and your document reminders are here once you log in.</p>
+            <a class="primary-btn as-link" href="login.html?next=account.html">Log in or sign up</a>
         </main>
 
         <div id="signed-in" hidden>
-            <section class="glass-panel page-panel">
-                <h1 id="hello">My account</h1>
-                <form id="profile-form" class="inline-form">
-                    <div class="form-group"><label for="p-phone">Phone number</label><input id="p-phone" maxlength="30" inputmode="tel" placeholder="0803 123 4567"></div>
-                    <button type="submit" class="secondary-btn">Save</button>
-                </form>
-                <p id="p-flash" class="flash" hidden></p>
-            </section>
-
             <section class="glass-panel page-panel">
                 <h2>My requests</h2>
                 <div id="requests"><p class="muted">Loading…</p></div>
@@ -67,8 +75,53 @@
                 <p id="rem-flash" class="flash" hidden></p>
                 <div id="reminders"></div>
             </section>
+
+            <section class="glass-panel page-panel">
+                <h2>My details</h2>
+                <form id="profile-form" class="inline-form">
+                    <div class="form-group"><label for="p-phone">Phone number</label><input id="p-phone" maxlength="30" inputmode="tel" placeholder="0803 123 4567"></div>
+                    <button type="submit" class="secondary-btn">Save</button>
+                </form>
+                <p id="p-flash" class="flash" hidden></p>
+            </section>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-about">
+                <a class="brand brand-on-dark" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+                <p>Driver's licence, vehicle papers and more, handled for you in Oyo State. An independent service, not a government website.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <div>
+                    <h4>Services</h4>
+                    <a href="services.html#fresh-licence-3yr">New driver's licence</a>
+                    <a href="services.html#renew-licence-3yr">Licence renewal</a>
+                    <a href="services.html#vehicle-papers">Vehicle papers</a>
+                    <a href="services.html">All services and prices</a>
+                </div>
+                <div>
+                    <h4>Practice</h4>
+                    <a href="cbt.html">CBT practice test</a>
+                    <a href="road-signs.html">Road signs guide</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="account.html">My account</a>
+                    <a href="login.html">Log in or sign up</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>© Sorted9ja. Not affiliated with FRSC, VIO or any government agency.</p>
+            <div class="powered">
+                <p class="footer-powered">Powered by</p>
+                <div class="or7-badge" aria-label="OR7"><div class="or7-hex"><span class="or7-text">OR<span class="or7-seven">7</span></span></div></div>
+                <p class="footer-brand">richydos</p>
+            </div>
+        </div>
+    </footer>
     <script type="module" src="js/account.js"></script>
     <script type="module" src="js/track.js"></script>
 </body>

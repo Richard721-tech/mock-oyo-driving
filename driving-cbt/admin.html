@@ -3,32 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#0f172a">
-    <title>Admin | Nigerian Driving CBT</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
-    <link rel="stylesheet" href="css/style.css">
+    <title>Admin | Sorted9ja</title>
+    <meta name="description" content="Sorted9ja admin.">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rubik+Glitch&display=swap&text=OR7richydos" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="app-container admin">
-        <nav class="site-nav">
-            <a href="index.html">CBT test</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+            <nav class="site-nav" aria-label="Main">
             <a href="services.html">Services</a>
+            <a href="cbt.html">CBT practice</a>
+            <a href="road-signs.html">Road signs</a>
             <a href="account.html">My account</a>
-            <a href="admin.html" class="current hidden" data-admin-link>Admin</a>
-            <a href="#" class="hidden" data-login-link>Log in</a>
-            <a href="#" class="hidden" data-logout-link>Log out</a>
-        </nav>
+                <a href="admin.html" class="current hidden" data-admin-link>Admin</a>
+            </nav>
+            <div class="header-actions">
+                <span class="greeting hidden" data-greeting></span>
+                <a href="login.html" class="primary-btn btn-sm" data-login-link>Log in</a>
+                <a href="#" class="secondary-btn btn-sm hidden" data-logout-link>Log out</a>
+            </div>
+        </div>
+    </header>
 
+    <div class="app-container admin">
         <main class="glass-panel page-panel" id="locked">
             <h1>Admin</h1>
             <p id="locked-msg">Checking your account…</p>
         </main>
 
         <div id="admin" hidden>
+            <h1 style="margin-bottom: 16px;">Admin</h1>
             <div class="tabs" role="tablist">
                 <button type="button" class="tab active" data-tab="overview">Overview</button>
                 <button type="button" class="tab" data-tab="requests">Requests <span id="new-count" class="count-pill" hidden></span></button>
@@ -83,6 +95,42 @@
             </section>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-about">
+                <a class="brand brand-on-dark" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+                <p>Driver's licence, vehicle papers and more, handled for you in Oyo State. An independent service, not a government website.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <div>
+                    <h4>Services</h4>
+                    <a href="services.html#fresh-licence-3yr">New driver's licence</a>
+                    <a href="services.html#renew-licence-3yr">Licence renewal</a>
+                    <a href="services.html#vehicle-papers">Vehicle papers</a>
+                    <a href="services.html">All services and prices</a>
+                </div>
+                <div>
+                    <h4>Practice</h4>
+                    <a href="cbt.html">CBT practice test</a>
+                    <a href="road-signs.html">Road signs guide</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="account.html">My account</a>
+                    <a href="login.html">Log in or sign up</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>© Sorted9ja. Not affiliated with FRSC, VIO or any government agency.</p>
+            <div class="powered">
+                <p class="footer-powered">Powered by</p>
+                <div class="or7-badge" aria-label="OR7"><div class="or7-hex"><span class="or7-text">OR<span class="or7-seven">7</span></span></div></div>
+                <p class="footer-brand">richydos</p>
+            </div>
+        </div>
+    </footer>
     <script type="module" src="js/admin.js"></script>
 </body>
 </html>

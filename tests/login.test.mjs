@@ -67,12 +67,20 @@ const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
+// Logged in: the page says so and then leaves for the home page, sometimes before the
+// welcome can be seen, so either one counts.
+function loggedIn(p = page, timeout = 15000) {
+    const seen = p.locator("#welcome-screen.active").waitFor({ timeout });
+    const left = p.waitForURL((u) => u.pathname.endsWith("/index.html"), { timeout });
+    seen.catch(() => {}); left.catch(() => {});
+    return Promise.any([seen, left]);
+}
 // Wait for a message under the login form, or for the page to log in (which a locked
 // email or a blocked device must never do), and return the message.
 async function answer(p) {
-    await p.waitForFunction(() => document.getElementById("login-error").textContent.trim() !== ""
-        || document.querySelector("#landing-screen.active"), null, { timeout: 10000 });
-    if (await p.locator("#landing-screen.active").count()) { await logOut(p); return "(logged in)"; }
+    const said = p.locator("#login-error:not(:empty)").waitFor({ timeout: 10000 }).then(() => "message");
+    said.catch(() => {});
+    if ((await Promise.any([said, loggedIn(p, 10000).then(() => "in")])) === "in") { await logOut(p); return "(logged in)"; }
     return (await p.textContent("#login-error")).trim();
 }
 // Type into the login form of tab p and return the message it shows.
@@ -100,8 +108,14 @@ async function resendMessage(p, email, pass) {
     await p.click("#resend-verification");
     return answer(p);
 }
+// Logging in leaves for the home page: log out there and come back to the login page.
 async function logOut(p = page) {
-    await p.click("#logout-btn");
+    await p.waitForURL((u) => u.pathname.endsWith("/index.html"), { timeout: 15000 });
+    await p.locator("[data-logout-link]:not(.hidden)").waitFor({ timeout: 10000 });
+    const reloaded = p.waitForEvent("load");
+    await p.click("[data-logout-link]");
+    await reloaded;
+    await p.goto(`${BASE}/login.html?emulator=1`);
     await p.locator("#login-screen.active").waitFor({ timeout: 10000 });
 }
 
@@ -109,7 +123,7 @@ try {
     await makeUser(A, true);
 
     // --- Wrong logins all read the same -------------------------------------------
-    await page.goto(`${BASE}/index.html?emulator=1`);
+    await page.goto(`${BASE}/login.html?emulator=1`);
     ok("wrong password", (await loginMessage(A.email, "not-it-1")) === INVALID);
     // It once vanished after 6 s, which on a slow connection read as "nothing happened".
     await page.waitForTimeout(7000);
@@ -173,12 +187,12 @@ try {
     ok("saving shows Password changed", (await page.textContent("#done-title")).trim() === "Password changed");
 
     await page.click("#done-login");
-    await page.waitForURL((u) => u.pathname.endsWith("/index.html"));
+    await page.waitForURL((u) => u.pathname.endsWith("/login.html"));
     ok("Go to log in fills in the email", (await page.inputValue("#login-email")) === A.email);
     ok("the old password no longer works", (await loginMessage(A.email, A.pass)) === INVALID);
     await page.fill("#login-password", "second123");
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("the new password logs in", true);
     await logOut();
 
@@ -206,7 +220,7 @@ try {
 
     // --- Wrong-password lock: 5 within 6 hours lock the email for 6 hours ---------
     for (const who of [L, L2, L3, L4, M, D]) await makeUser(who, true);
-    await page.goto(`${BASE}/index.html?emulator=1`);
+    await page.goto(`${BASE}/login.html?emulator=1`);
     for (let i = 1; i <= 4; i++) ok(`wrong password ${i} of 5 still says only "${INVALID}"`, (await loginMessage(L.email, `wrong-${i}`)) === INVALID);
     const fifth = await loginMessage(L.email, "wrong-5");
     ok("the 5th wrong password locks the email", LOCKED.test(fifth), JSON.stringify(fifth));
@@ -217,14 +231,14 @@ try {
     ok("...locked just now", lockedFor >= 0 && lockedFor < 60000, `${lockedFor} ms ago`);
     const rightWhileLocked = await loginMessage(L.email, L.pass);
     ok("even the right password is refused while locked", LOCKED.test(rightWhileLocked), JSON.stringify(rightWhileLocked));
-    ok("...and nobody is logged in", (await page.locator("#landing-screen.active").count()) === 0);
+    ok("...and nobody is logged in", (await page.locator("#welcome-screen.active").count()) === 0 && page.url().includes("/login.html"));
     ok("the same email in capitals is locked too", LOCKED.test(await loginMessage(L.email.toUpperCase(), L.pass)));
     const viaResend = await resendMessage(page, L.email, L.pass);
     ok('"Resend it" cannot be used to get past the lock', LOCKED.test(viaResend), JSON.stringify(viaResend));
     await page.fill("#login-email", M.email);
     await page.fill("#login-password", M.pass);
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("another email still logs in", true);
     await logOut();
     const nobody = `nolock.${tag}@test.local`;
@@ -237,7 +251,7 @@ try {
     for (let i = 1; i <= 3; i++) await loginMessage(M.email, `wrong-${i}`);
     await page.fill("#login-password", M.pass);
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("after 3 wrong passwords the right one still logs in", true);
     ok("...and the wrong ones are forgotten", (await getRecord(`loginLocks/${code(M.email)}`)) === null);
     await logOut();
@@ -253,7 +267,7 @@ try {
     await putRecord(`loginLocks/${code(L2.email)}`, { windowStart: hoursAgo(6.1), fails: { integerValue: "5" }, lockedAt: hoursAgo(6.1) });
     await page.fill("#login-password", L2.pass);
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("after 6 hours the right password logs in", true);
     ok("...and the old lock is removed", (await getRecord(`loginLocks/${code(L2.email)}`)) === null);
     await logOut();
@@ -273,10 +287,10 @@ try {
     ok("a locked email can still set a new password", (await page.textContent("#done-title")).trim() === "Password changed");
     ok("...which removes the lock", (await getRecord(`loginLocks/${code(L.email)}`)) === null);
     await page.click("#done-login");
-    await page.waitForURL((u) => u.pathname.endsWith("/index.html"));
+    await page.waitForURL((u) => u.pathname.endsWith("/login.html"));
     await page.fill("#login-password", "unlocked1");
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("...and the new password logs in at once", true);
     await logOut();
 
@@ -296,13 +310,13 @@ try {
     for (let i = 3; i <= 4; i++) await loginMessage(L4.email, `wrong-${i}`);
     ok("5 wrong passwords lock even with a reset in between", LOCKED.test(await loginMessage(L4.email, "wrong-5")));
     ok("a password set before the lock began is refused while locked", LOCKED.test(await loginMessage(L4.email, "before123")));
-    ok("...and nobody is logged in", (await page.locator("#landing-screen.active").count()) === 0);
+    ok("...and nobody is logged in", (await page.locator("#welcome-screen.active").count()) === 0 && page.url().includes("/login.html"));
 
     // --- One device trying several emails: 3 emails with wrong passwords in 10 hours ---
     const newDevice = async () => {
         const p = await (await browser.newContext()).newPage();
         p.on("pageerror", (e) => errors.push(e.message));
-        await p.goto(`${BASE}/index.html?emulator=1`);
+        await p.goto(`${BASE}/login.html?emulator=1`);
         return p;
     };
     const guard = async (p) => JSON.parse((await p.evaluate(() => localStorage.getItem("oyoLoginGuard"))) ?? "null");
@@ -319,7 +333,7 @@ try {
     ok("...for 10 hours", Math.abs(left - 10 * 3600000) < 120000, `${(left / 3600000).toFixed(3)} h`);
     ok("...and the device record holds no email address", !JSON.stringify(await guard(dev)).includes("@"));
     ok("while blocked, the right password of another account is refused", DEVICE.test(await tryLogin(dev, M.email, M.pass)));
-    ok("...and nobody is logged in", (await dev.locator("#landing-screen.active").count()) === 0);
+    ok("...and nobody is logged in", (await dev.locator("#welcome-screen.active").count()) === 0 && dev.url().includes("/login.html"));
     ok('...and "Resend it" is refused too', DEVICE.test(await resendMessage(dev, M.email, M.pass)));
     ok("a wrong password for a fourth email is refused the same way", DEVICE.test(await tryLogin(dev, g(6), "guess-1")));
     ok("...without even being tried (nothing is counted for it)", (await getRecord(`loginLocks/${code(g(6))}`)) === null);
@@ -349,7 +363,9 @@ try {
     ok("nothing about the requests is stored", (await getRecord(`resetLimits/${code(D.email)}`)) === null);
 
     // --- Sign-up in test mode: the verify link replaces the email -----------------
-    await page.goto(`${BASE}/index.html?emulator=1`);
+    await page.goto(`${BASE}/login.html?emulator=1`);
+    const eyes = await page.$$eval(".toggle-password", (els) => els.map((x) => x.textContent));
+    ok("every show-password eye shows its icon", eyes.length === 3 && eyes.every((t) => t === "👁️"), JSON.stringify(eyes));
     await page.click("#go-to-signup");
     await page.fill("#signup-name", "Signup Check");
     await page.fill("#signup-email", C.email);
@@ -362,11 +378,10 @@ try {
     await page.locator("#test-mail a").click();
     await page.locator("#test-mail", { hasText: "Email verified" }).waitFor({ timeout: 10000 });
     await page.click("#login-form button[type=submit]");
-    await page.locator("#landing-screen.active").waitFor({ timeout: 10000 });
+    await loggedIn();
     ok("after verifying, login works", true);
-    ok("the test box is gone after login", (await page.locator("#test-mail").count()) === 0);
-    const eyes = await page.$$eval(".toggle-password", (els) => els.map((x) => x.textContent));
-    ok("every show-password eye still shows its icon", eyes.every((t) => t === "👁️"), JSON.stringify(eyes));
+    await page.waitForURL((u) => u.pathname.endsWith("/index.html"), { timeout: 15000 });
+    ok("...and with no page to go back to, it goes to the home page", true);
     await logOut();
 } catch (e) {
     bad++;

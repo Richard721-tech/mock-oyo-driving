@@ -1,11 +1,10 @@
-// Small helpers shared by the services, account and admin pages.
+// Small helpers shared by the pages: the header (Log in / Log out, Admin, greeting) and
+// formatting.
 import { auth } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { isAdmin, saveProfile } from "./data.js";
 
-const ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-/** Escape text before putting it into HTML (names, notes and anything a customer typed). */
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ENT[c]);
+export { esc } from "./esc.js";
 
 export const lagosDate = (t) => {
     const d = t?.toDate ? t.toDate() : t ? new Date(t) : null;
@@ -13,7 +12,7 @@ export const lagosDate = (t) => {
 };
 
 /** A login link that brings the person back here afterwards. */
-export const loginHref = (next) => `index.html?next=${encodeURIComponent(next)}`;
+export const loginHref = (next) => `login.html?next=${encodeURIComponent(next)}`;
 
 /**
  * Calls back with the signed-in, email-verified user (or null), and keeps the
@@ -35,6 +34,11 @@ export function watchUser(cb) {
             a.setAttribute("href", loginHref(location.pathname.split("/").pop() + location.hash));
         });
         document.querySelectorAll("[data-logout-link]").forEach((a) => a.classList.toggle("hidden", !ok));
+        const first = (ok?.displayName || "").trim().split(/\s+/)[0];
+        document.querySelectorAll("[data-greeting]").forEach((el) => {
+            el.textContent = ok && first ? `Hi, ${first}` : "";
+            el.classList.toggle("hidden", !(ok && first));
+        });
         cb(ok, admin);
     });
     document.querySelectorAll("[data-logout-link]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); signOut(auth).then(() => location.reload()); }));

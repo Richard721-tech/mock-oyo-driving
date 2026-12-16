@@ -3,247 +3,311 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free FRSC driving licence CBT practice test for Nigeria. 40 questions in 30 minutes on road signs, traffic rules and safe driving, with instant scoring and a full road signs guide.">
-    <meta name="theme-color" content="#0f172a">
-    <title>Free FRSC CBT Practice Test Nigeria | Driving Licence Mock Exam</title>
-    <link rel="canonical" href="https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/">
+    <title>Sorted9ja | Driver's licence, vehicle papers and more, sorted</title>
+    <meta name="description" content="Driver's licence, renewal, vehicle papers, NIN slip, tax clearance and more in Oyo State. See the price upfront, send your request and follow every step online. Free FRSC CBT practice test.">
+    <meta name="theme-color" content="#064e3b">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Free FRSC CBT Practice Test — Nigerian Driving Licence Mock Exam">
-    <meta property="og:description" content="Practise the real thing: 40 questions, 30 minutes, 60% to pass. Road signs, traffic rules and safe driving for the Nigerian driving licence test.">
+    <meta property="og:site_name" content="Sorted9ja">
+    <meta property="og:title" content="Sorted9ja: your papers, sorted">
+    <meta property="og:description" content="Driver's licence, vehicle papers and more in Oyo State, with clear prices and every step online. Free CBT practice test.">
     <meta property="og:url" content="https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/">
-    <meta property="og:image" content="https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/images/school-crossing.png">
+    <meta property="og:image" content="https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/images/og-sorted9ja.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Nigerian Driving CBT Mock Test",
+        "@type": "WebSite",
+        "name": "Sorted9ja",
         "url": "https://richard721-tech.github.io/mock-oyo-driving/driving-cbt/",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Any",
-        "description": "Free practice test for the Nigerian FRSC driving licence computer-based test: 40 questions, 30 minutes, covering road signs and traffic rules.",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NGN" }
+        "description": "Driver's licence, vehicle papers and other paperwork handled for you in Oyo State, plus a free FRSC CBT practice test."
     }
     </script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&family=Rubik+Glitch&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rubik+Glitch&display=swap&text=OR7richydos" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
-    <div class="app-container">
-        <nav class="site-nav">
-            <a href="index.html" class="current">CBT test</a>
-            <a href="road-signs.html">Road signs</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+            <nav class="site-nav" aria-label="Main">
             <a href="services.html">Services</a>
+            <a href="cbt.html">CBT practice</a>
+            <a href="road-signs.html">Road signs</a>
             <a href="account.html">My account</a>
-            <a href="admin.html" class="hidden" data-admin-link>Admin</a>
-        </nav>
-        <!-- Login Screen -->
-        <div id="login-screen" class="screen active auth-screen">
-            <div class="auth-box glass-panel">
-                <div class="logo-placeholder">NDDT</div>
-                <h2>Welcome Back</h2>
-                <p class="subtitle">Log in to continue your CBT test</p>
-                <form id="login-form" novalidate>
-                    <div class="form-group">
-                        <label for="login-email">Email Address</label>
-                        <input type="email" id="login-email" required placeholder="Enter your email">
-                    </div>
-                    <div class="form-group">
-                        <label for="login-password">Password</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="login-password" required placeholder="Enter your password">
-                            <button type="button" class="toggle-password" data-target="login-password">👁️</button>
-                        </div>
-                    </div>
-                    <p class="forgot-row"><a href="reset-password.html" id="forgot-link">Forgot password?</a></p>
-                    <div id="login-error" class="error-message hidden"></div>
-                    <button type="submit" class="btn primary-btn full-width">Log In</button>
-                </form>
-                <p class="auth-switch resend-row hidden" id="resend-row">Didn't get the verification email? <a href="#" id="resend-verification">Resend it</a></p>
-                <p class="auth-switch">Don't have an account? <a href="#" id="go-to-signup">Sign up</a></p>
-                <p class="auth-switch free-guide-link">No account yet? Read the free <a href="road-signs.html">Nigerian road signs and their meanings</a> guide.</p>
+                <a href="admin.html" class="hidden" data-admin-link>Admin</a>
+            </nav>
+            <div class="header-actions">
+                <span class="greeting hidden" data-greeting></span>
+                <a href="login.html" class="primary-btn btn-sm" data-login-link>Log in</a>
+                <a href="#" class="secondary-btn btn-sm hidden" data-logout-link>Log out</a>
             </div>
         </div>
+    </header>
 
-        <!-- Signup Screen -->
-        <div id="signup-screen" class="screen auth-screen">
-            <div class="auth-box glass-panel">
-                <div class="logo-placeholder">NDDT</div>
-                <h2>Create Account</h2>
-                <p class="subtitle">Register to take your driving tests</p>
-                <form id="signup-form">
-                    <div class="form-group">
-                        <label for="signup-name">Full Name</label>
-                        <input type="text" id="signup-name" required placeholder="John Doe">
+    <main>
+        <section class="hero">
+            <div class="hero-inner">
+                <div>
+                    <span class="eyebrow"><span class="dot"></span>Oyo State · licence, vehicle papers and more</span>
+                    <h1>Your papers, <em>sorted.</em></h1>
+                    <p class="hero-lead">Driver's licence, vehicle papers, NIN slip, tax clearance and more. See the price before you start, send your request in a minute, and follow every step from your phone.</p>
+                    <div class="hero-actions">
+                        <a class="btn-light btn-lg" href="#services">See our services <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        <a class="btn-outline-light btn-lg" href="cbt.html">Free CBT practice</a>
                     </div>
-                    <div class="form-group">
-                        <label for="signup-email">Email Address</label>
-                        <input type="email" id="signup-email" required placeholder="Enter your email">
-                    </div>
-                    <div class="form-group">
-                        <label for="signup-password">Password</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="signup-password" required placeholder="Create a password">
-                            <button type="button" class="toggle-password" data-target="signup-password">👁️</button>
+                    <p class="hero-hello" id="hero-hello" hidden><span id="hero-hello-name">Welcome back.</span> <a href="account.html">My requests →</a></p>
+                    <ul class="hero-points">
+                        <li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>Official fees and our fee shown separately</li>
+                        <li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>Every step online</li>
+                        <li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>Reminders before your papers expire</li>
+                    </ul>
+                </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="track-card">
+                        <p class="track-label">Following a request</p>
+                        <div class="track-head">
+                            <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.4 16.3c.7-1.4 1.8-2.1 3.1-2.1s2.4.7 3.1 2.1"/><path d="M14.5 10h4M14.5 13.5h4"/></svg></span>
+                            <div><strong>New driver's licence</strong><small>3 years · Oyo State</small></div>
+                            <span class="badge active">In progress</span>
                         </div>
+                        <ol class="track-steps">
+                            <li class="done">Request received</li>
+                            <li class="done">Stage 1 paid</li>
+                            <li class="done">Enrolled in driving school</li>
+                            <li class="now">Driving school certificate ready</li>
+                            <li>CBT test done</li>
+                            <li>Licence ready for collection</li>
+                        </ol>
+                        <div class="track-foot"><span>Official fees and our fee</span><b>shown separately</b></div>
                     </div>
-                    <div class="form-group">
-                        <label for="signup-confirm-password">Confirm Password</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="signup-confirm-password" required placeholder="Confirm your password">
-                            <button type="button" class="toggle-password" data-target="signup-confirm-password">👁️</button>
-                        </div>
-                    </div>
-                    <div id="signup-error" class="error-message hidden"></div>
-                    <button type="submit" class="btn primary-btn full-width">Sign Up</button>
-                </form>
-                <p class="auth-switch">Already have an account? <a href="#" id="go-to-login">Log in</a></p>
+                    <div class="float-chip one"><span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Request sent<small>We will contact you soon</small></span></div>
+                    <div class="float-chip two"><span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.5 3h5v3h-5z"/><path d="M8.8 13.3l2.2 2.2 4.4-4.6"/></svg></span><span>CBT practice<small>40 questions · 30 min</small></span></div>
+                </div>
             </div>
+        </section>
+
+        <section class="section" id="services">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">Services</p>
+                        <h2>What we do for you</h2>
+                        <p>Choose a service to see the full price, with the official fees and our fee listed separately, then send your request.</p>
+                    </div>
+                    <a class="arrow-link" href="services.html">All services and prices <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </div>
+                <div class="service-grid" id="home-services" aria-busy="true">
+<a class="service-card" href="services.html#fresh-licence-3yr" data-service="fresh-licence-3yr">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.4 16.3c.7-1.4 1.8-2.1 3.1-2.1s2.4.7 3.1 2.1"/><path d="M14.5 10h4M14.5 13.5h4"/></svg></span>
+        <h3>New driver&#39;s licence (3 years)</h3>
+        <p>For first-timers: we enrol you in a driving school, get your learner&#39;s permit, book your VIO CBT test and process your licence.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
-
-        <!-- Landing Screen -->
-        <div id="landing-screen" class="screen">
-            <div class="header-nav">
-                <div class="user-greeting" id="user-greeting">Welcome, User!</div>
-                <button id="logout-btn" class="btn outline-btn small-btn">Log Out</button>
+    </a>
+<a class="service-card" href="services.html#fresh-licence-5yr" data-service="fresh-licence-5yr">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.4 16.3c.7-1.4 1.8-2.1 3.1-2.1s2.4.7 3.1 2.1"/><path d="M14.5 10h4M14.5 13.5h4"/></svg></span>
+        <h3>New driver&#39;s licence (5 years)</h3>
+        <p>The same as the 3-year licence, valid for 5 years.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#renew-licence-3yr" data-service="renew-licence-3yr">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 0 0 6.1 6.6L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0 0 13.9 4.9l2.1-1.9"/><path d="M20 19.5v-4h-4"/></svg></span>
+        <h3>Driver&#39;s licence renewal (3 years)</h3>
+        <p>Renew your licence for 3 years. Tick fresh capture if your photo and fingerprints must be taken again.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#renew-licence-5yr" data-service="renew-licence-5yr">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 0 0 6.1 6.6L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0 0 13.9 4.9l2.1-1.9"/><path d="M20 19.5v-4h-4"/></svg></span>
+        <h3>Driver&#39;s licence renewal (5 years)</h3>
+        <p>Renew your licence for 5 years. Tick fresh capture if your photo and fingerprints must be taken again.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#vehicle-papers" data-service="vehicle-papers">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.5v-2.8c0-.6.3-1.1.8-1.4L6 10l1.8-3.1A2 2 0 0 1 9.5 6h5a2 2 0 0 1 1.7.9L18 10l2.2 1.3c.5.3.8.8.8 1.4v2.8"/><path d="M6 10h12"/><path d="M3 15.5h1.6M9.4 15.5h5.2M19.4 15.5H21"/><circle cx="7" cy="16" r="2.3"/><circle cx="17" cy="16" r="2.3"/></svg></span>
+        <h3>Vehicle papers renewal</h3>
+        <p>Vehicle licence, road worthiness, insurance and more. The price depends on your vehicle type and engine size.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#nin-print" data-service="nin-print">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11.5v3.2c0 1.7-.4 3.3-1.1 4.7"/><path d="M8.6 18.4c.6-1.1.9-2.3.9-3.6v-2.4a2.5 2.5 0 0 1 5 0v1.4"/><path d="M17.2 16.6c.2-.8.3-1.6.3-2.5v-1.7a5.5 5.5 0 0 0-11 0v2.4c0 .7-.1 1.3-.3 1.9"/><path d="M4.4 14.4c.1-.6.1-1.2.1-1.9V12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M19.4 9.8c.1.6.1 1.4.1 2.2"/></svg></span>
+        <h3>NIN slip printing</h3>
+        <p>Get your National Identification Number slip printed.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#tax-clearance" data-service="tax-clearance">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.5-1.9 1.5-1.7-1.3-1.7 1.3-1.9-1.5L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg></span>
+        <h3>Oyo State tax clearance certificate</h3>
+        <p>Tax clearance (TCC) with the Oyo State Board of Internal Revenue, for contracts, jobs and business.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#change-of-name" data-service="change-of-name">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.1-4.6L15.6 4.9a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.6 18.9z"/><path d="M14 6.5l3.5 3.5"/><path d="M13 20h7"/></svg></span>
+        <h3>Change of name (marriage) and newspaper publication</h3>
+        <p>Affidavit and newspaper publication of your new name.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#passport" data-service="passport">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2"/><circle cx="12" cy="10.5" r="3.6"/><path d="M8.4 10.5h7.2"/><path d="M12 6.9c.9 1 1.3 2.2 1.3 3.6s-.4 2.6-1.3 3.6c-.9-1-1.3-2.2-1.3-3.6s.4-2.6 1.3-3.6z"/><path d="M9 17.5h6"/></svg></span>
+        <h3>International passport application help</h3>
+        <p>We help with the official application: the form, payment, booking and checking your documents.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#driving-school" data-service="driving-school">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M3.3 10.6l6.2.9M14.5 11.5l6.2-.9M12 14.6V21"/></svg></span>
+        <h3>Driving school enrolment (learn to drive)</h3>
+        <p>Learn to drive with a trusted driving school in Oyo State.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+<a class="service-card" href="services.html#land-documents" data-service="land-documents">
+        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 4l8.5 6.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span>
+        <h3>Land documents (C of O)</h3>
+        <p>Certificate of Occupancy and other land papers, through a trusted partner.</p>
+        <div class="svc-foot">
+            <span class="price-loading" aria-label="Loading the price"></span>
+            <span class="svc-go"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+    </a>
+                </div>
             </div>
-            <div class="glass-panel">
-                <h1>Nigerian Driving CBT</h1>
-                <p>Prepare for your official driving test with this mock exam.</p>
-                
-                <div class="category-selection">
-                    <label>Select Your Vehicle Category:</label>
-                    <div class="radio-group">
-                        <label class="radio-card">
-                            <input type="radio" name="category" value="car" checked>
-                            <span class="card-content">
-                                <span class="icon">🚗</span>
-                                <span>Car (Class B and D)</span>
-                            </span>
-                        </label>
-                        <label class="radio-card">
-                            <input type="radio" name="category" value="trailer">
-                            <span class="card-content">
-                                <span class="icon">🚛</span>
-                                <span>Trailer / Truck (Class G)</span>
-                            </span>
-                        </label>
+        </section>
+
+        <section class="section tight" id="practice">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">Practice and learn</p>
+                        <h2>Get ready for your driving test</h2>
+                        <p>Practise the FRSC computer-based test for free, and learn every road sign before test day.</p>
                     </div>
                 </div>
-
-                <div class="test-info">
-                    <p>🕒 <strong>Time:</strong> 30 Minutes</p>
-                    <p>📝 <strong>Questions:</strong> 40 Multiple Choice</p>
-                    <p>🎯 <strong>Pass Mark:</strong> 60%</p>
+                <div class="practice-grid">
+                    <a class="feature-card dark" href="cbt.html">
+                        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.5 3h5v3h-5z"/><path d="M8.8 13.3l2.2 2.2 4.4-4.6"/></svg></span>
+                        <h3>CBT practice test</h3>
+                        <p>A timed mock of the FRSC computer-based test. You get your score and a review of every question you missed.</p>
+                        <div class="chips">
+                            <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.5v-2.8c0-.6.3-1.1.8-1.4L6 10l1.8-3.1A2 2 0 0 1 9.5 6h5a2 2 0 0 1 1.7.9L18 10l2.2 1.3c.5.3.8.8.8 1.4v2.8"/><path d="M6 10h12"/><path d="M3 15.5h1.6M9.4 15.5h5.2M19.4 15.5H21"/><circle cx="7" cy="16" r="2.3"/><circle cx="17" cy="16" r="2.3"/></svg>Car · Class B and D</span>
+                            <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h10.5V16H3z"/><path d="M13.5 9.5h3.9l3.1 3.4V16h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Truck · Class G</span>
+                        </div>
+                        <span class="feature-cta">Choose your class and start <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        <svg class="feature-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.5 3h5v3h-5z"/><path d="M8.8 13.3l2.2 2.2 4.4-4.6"/></svg>
+                    </a>
+                    <a class="feature-card light" href="road-signs.html">
+                        <span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.6 13.2a2 2 0 0 1-1.7 3H4.4a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4.2M12 16.8h.01"/></svg></span>
+                        <h3>Road signs guide</h3>
+                        <p>Every road sign in the CBT, with what it means, in plain English.</p>
+                        <div class="chips">
+                            <span class="chip">Warning</span>
+                            <span class="chip">Prohibition</span>
+                            <span class="chip">Mandatory</span>
+                        </div>
+                        <span class="feature-cta">Learn the signs <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        <svg class="feature-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.6 13.2a2 2 0 0 1-1.7 3H4.4a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4.2M12 16.8h.01"/></svg>
+                    </a>
                 </div>
-
-                <button id="start-btn" class="primary-btn">Start Test</button>
             </div>
+        </section>
 
-            <footer class="app-footer">
+        <section class="section section-alt" id="how">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">How it works</p>
+                        <h2>Four simple steps</h2>
+                    </div>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card"><span class="step-num">1</span><h3>Choose a service</h3><p>See the official fees and our service fee before anything else.</p></div>
+                    <div class="step-card"><span class="step-num">2</span><h3>Send your request</h3><p>Just your name and phone number, from a free account.</p></div>
+                    <div class="step-card"><span class="step-num">3</span><h3>We contact you</h3><p>We confirm the final price and tell you exactly what we need from you.</p></div>
+                    <div class="step-card"><span class="step-num">4</span><h3>Follow every step</h3><p>Watch your request move forward under My account until it is done.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="wrap">
+                <div class="promise-grid">
+                    <div class="promise"><span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></span><div><h3>Clear prices</h3><p>The official fees and our service fee are listed separately, before you pay anything.</p></div></div>
+                    <div class="promise"><span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><div><h3>Track your request</h3><p>Each step shows in My account as it is done.</p></div></div>
+                    <div class="promise"><span class="svc-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><div><h3>Expiry reminders</h3><p>Save when your licence or vehicle papers expire, and we remind you before they run out.</p></div></div>
+                </div>
+                <p class="disclaimer">Sorted9ja is an independent service, not a government website. Official fees go to the government agencies; we only charge our service fee.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-about">
+                <a class="brand brand-on-dark" href="index.html" aria-label="Sorted9ja home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.8l4 4L18.2 8"/></svg></span><span class="brand-name">Sorted<span>9ja</span></span></a>
+                <p>Driver's licence, vehicle papers and more, handled for you in Oyo State. An independent service, not a government website.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <div>
+                    <h4>Services</h4>
+                    <a href="services.html#fresh-licence-3yr">New driver's licence</a>
+                    <a href="services.html#renew-licence-3yr">Licence renewal</a>
+                    <a href="services.html#vehicle-papers">Vehicle papers</a>
+                    <a href="services.html">All services and prices</a>
+                </div>
+                <div>
+                    <h4>Practice</h4>
+                    <a href="cbt.html">CBT practice test</a>
+                    <a href="road-signs.html">Road signs guide</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="account.html">My account</a>
+                    <a href="login.html">Log in or sign up</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>© Sorted9ja. Not affiliated with FRSC, VIO or any government agency.</p>
+            <div class="powered">
                 <p class="footer-powered">Powered by</p>
-                <div class="or7-badge" aria-label="OR7">
-                    <div class="or7-hex">
-                        <span class="or7-text">OR<span class="or7-seven">7</span></span>
-                    </div>
-                </div>
-                <div class="footer-brand">richydos</div>
-                <p class="footer-year">© <span id="footer-year">2026</span> Nigerian Driving CBT. All rights reserved.</p>
-            </footer>
-        </div>
-
-        <!-- Test Screen -->
-        <div id="test-screen" class="screen">
-            <div class="glass-panel test-panel">
-                <div class="test-header">
-                    <div class="progress-container">
-                        <span id="question-counter">Question 1 of 40</span>
-                        <div class="progress-bar">
-                            <div id="progress-fill" class="progress-fill"></div>
-                        </div>
-                    </div>
-                    <div class="timer">
-                        <span class="icon">⏳</span>
-                        <span id="time-left">30:00</span>
-                    </div>
-                </div>
-                
-                <div id="question-navigator" class="question-navigator"></div>
-
-                <div class="question-container">
-                    <div id="question-image-container" class="question-diagram" style="display: none;"></div>
-                    <h2 id="question-text">Loading question...</h2>
-                    <div id="options-container" class="options-grid">
-                        <!-- Options injected via JS -->
-                    </div>
-                </div>
-
-                <div class="test-controls">
-                    <button id="prev-btn" class="secondary-btn" disabled>Previous</button>
-                    <button id="next-btn" class="primary-btn">Next</button>
-                    <button id="submit-btn" class="submit-btn" style="display: none;">Submit Test</button>
-                </div>
-                <p class="keyboard-hint">💡 Tip: use ← → arrow keys to navigate and A–D to pick an answer</p>
+                <div class="or7-badge" aria-label="OR7"><div class="or7-hex"><span class="or7-text">OR<span class="or7-seven">7</span></span></div></div>
+                <p class="footer-brand">richydos</p>
             </div>
         </div>
-
-        <!-- Results Screen -->
-        <div id="result-screen" class="screen">
-            <div class="glass-panel result-panel">
-                <h2>Test Completed!</h2>
-                
-                <div class="score-display">
-                    <div class="circular-progress">
-                        <svg viewBox="0 0 36 36" class="circular-chart">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <path id="score-circle" class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        </svg>
-                        <div class="percentage" id="score-percentage">0%</div>
-                    </div>
-                    <p id="score-message" class="score-message">Evaluating your performance...</p>
-                </div>
-
-                <div class="score-breakdown">
-                    <div class="breakdown-item correct">
-                        <span class="count" id="correct-count">0</span>
-                        <span class="label">Correct</span>
-                    </div>
-                    <div class="breakdown-item wrong">
-                        <span class="count" id="wrong-count">0</span>
-                        <span class="label">Wrong</span>
-                    </div>
-                    <div class="breakdown-item unanswered">
-                        <span class="count" id="unanswered-count">0</span>
-                        <span class="label">Skipped</span>
-                    </div>
-                </div>
-
-                <div class="review-section">
-                    <h3>Study Recommendations</h3>
-                    <div id="review-notes" class="review-notes">
-                        <!-- Study notes injected via JS -->
-                    </div>
-                </div>
-
-                <div class="answer-review-section">
-                    <h3>📋 Answer Review</h3>
-                    <div id="answer-review"></div>
-                </div>
-
-                <div class="result-actions">
-                    <button id="retake-btn" class="primary-btn">Retake Test</button>
-                    <button id="restart-btn" class="secondary-btn">Home</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/questions.js"></script>
-    <script type="module" src="js/auth.js"></script>
-    <script src="js/app.js"></script>
+    </footer>
+    <script type="module" src="js/home.js"></script>
     <script type="module" src="js/track.js"></script>
 </body>
 </html>

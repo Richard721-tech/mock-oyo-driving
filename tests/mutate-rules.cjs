@@ -9,6 +9,7 @@ const config = process.env.EMU_CONFIG ? `--config "${process.env.EMU_CONFIG}" ` 
 const M = [
   ["requests may arrive already paid", "&& request.resource.data.payments == [] && request.resource.data.adminNote == ''", "&& request.resource.data.adminNote == ''"],
   ["customer may change anything while new", "&& changed().hasOnly(['status', 'updatedAt']) && request.resource.data.status == 'cancelled'", ""],
+  ["the CBT page is not counted", "'site', 'home', 'cbt', 'road-signs'", "'site', 'home', 'road-signs'"],
   ["visits may jump by any amount", "&& request.resource.data.views == resource.data.views + 1", ""],
   ["unverified accounts may send requests", "allow create: if verified()\n        && onlyKeys(['uid', 'email', 'name'", "allow create: if signedIn()\n        && onlyKeys(['uid', 'email', 'name'"],
   ["the 5th wrong password need not lock", "(n == 5 && request.resource.data.lockedAt == request.time)", "(n == 5)"],

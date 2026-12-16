@@ -27,7 +27,7 @@ const server = await serve(5500);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const errors = [];
 async function login(page, email, next) {
-    await page.goto(`${SITE}/index.html?emulator=1&next=${encodeURIComponent(next)}`);
+    await page.goto(`${SITE}/login.html?emulator=1&next=${encodeURIComponent(next)}`);
     await page.fill("#login-email", email);
     await page.fill("#login-password", "secret123");
     await page.click("#login-form button[type=submit]");
@@ -39,8 +39,10 @@ try {
     const cctx = await browser.newContext();
     const c = await cctx.newPage();
     c.on("pageerror", (e) => errors.push("customer: " + e.message));
+    await c.goto(`${SITE}/index.html?emulator=1`);
+    await c.waitForSelector("#home-services:not([aria-busy])");
     await c.goto(`${SITE}/services.html?emulator=1`);
-    await c.waitForSelector(".service-card");
+    await c.waitForSelector("#catalogue .price-from");
     const cards = await c.$$eval(".service-card", (els) => els.map((e) => e.querySelector("h3").textContent + " | " + e.querySelector(".price-from").textContent));
     ok("services page lists the services", cards.length === 11, `${cards.length} cards`);
     ok("fresh 5-year licence shows ₦50,000 in 2 stages", cards.some((x) => x.includes("(5 years)") && x.includes("₦50,000 in 2 stages")));
@@ -96,13 +98,18 @@ try {
     const octx = await browser.newContext();
     const o = await octx.newPage();
     o.on("pageerror", (e) => errors.push("owner: " + e.message));
+    await o.goto(`${SITE}/index.html?emulator=1`);
+    await o.waitForSelector("#home-services:not([aria-busy])");
     await login(o, "owner@example.com", "admin.html");
     await o.waitForSelector("#admin:not([hidden]) .stat-card", { timeout: 20000 });
     const stats = Object.fromEntries(await o.$$eval(".stat-card", (els) => els.map((e) => [e.querySelector(".stat-label").textContent, e.querySelector(".stat-value").textContent])));
     ok("overview: 2 registered users", stats["Registered users"] === "2", stats["Registered users"]);
     ok("overview: 1 new request", stats["New requests"] === "1");
     ok("overview: 2 visitors today (each browser once, however many pages)", stats["Visitors today"] === "2", stats["Visitors today"]);
-    ok("overview: page views counted", Number(stats["Page views, last 30 days"]) >= 6, stats["Page views, last 30 days"]);
+    // Counted loads so far: the customer's home, services, services#vehicle-papers (a new
+    // address), the return to services after logging in and My account; the owner's home.
+    // The login and admin pages count none.
+    ok("overview: every page view counted (6)", stats["Page views, last 30 days"] === "6", stats["Page views, last 30 days"]);
     ok("overview: 1 paper expiring within 30 days", stats["Papers expiring in 30 days"] === "1");
     ok("overview: no earnings yet", stats["Our earnings (all)"] === "₦0");
 
@@ -167,17 +174,64 @@ try {
     await c.selectOption("#o-row", "private-mid");
     ok("an engine size with no price yet says it will be confirmed", (await c.textContent(".grand")).includes("confirm the exact price"));
 
-    // The original CBT test still works for a logged-in user.
+    // The home page shows the same service boxes, with the same live prices.
     await c.goto(`${SITE}/index.html`);
-    await c.waitForSelector("#landing-screen.active", { timeout: 15000 });
+    await c.waitForSelector("#home-services:not([aria-busy]) .price-from");
+    const homeCards = await c.$$eval("#home-services .service-card", (els) => els.map((e) => e.querySelector("h3").textContent + " | " + e.querySelector(".price-from").textContent));
+    ok("the home page shows every service box with its live price", JSON.stringify(homeCards.slice().sort()) === JSON.stringify(cards.slice().sort()), `${homeCards.length} boxes`);
+    await c.waitForSelector("#hero-hello:not([hidden])");
+    ok("...and greets the signed-in customer", (await c.textContent("#hero-hello-name")) === "Welcome back, Ada.");
+    await c.click('#home-services [data-service="renew-licence-3yr"]');
+    await c.waitForSelector("#detail:not([hidden]) .stage-block");
+    ok("a service box opens that service", (await c.textContent("#d-title")) === "Driver's licence renewal (3 years)");
+
+    // The CBT test still works for a logged-in user.
+    await c.goto(`${SITE}/cbt.html`);
+    await c.waitForFunction(() => document.getElementById("start-note").textContent.includes("30 minutes"), null, { timeout: 15000 });
     await c.click("#start-btn");
     await c.waitForSelector("#test-screen.active #options-container button, #test-screen.active .option-btn", { timeout: 10000 });
     ok("the CBT mock test still starts and shows a question", (await c.textContent("#question-text")).length > 10 && (await c.$$("#options-container button, .option-btn")).length >= 2);
 
+    // Signed out: the home page is open to everyone, and starting the CBT asks for a
+    // login first, then comes back with the chosen class.
+    const sctx = await browser.newContext();
+    const s = await sctx.newPage();
+    s.on("pageerror", (e) => errors.push("signed out: " + e.message));
+    await s.goto(`${SITE}/index.html?emulator=1`);
+    await s.waitForSelector("#home-services:not([aria-busy]) .price-from");
+    await s.locator("[data-login-link]:not(.hidden)").waitFor();
+    ok("signed out, the home page still shows the services", (await s.$$("#home-services .service-card")).length === 11);
+    ok("...with a Log in button and no greeting", (await s.isHidden("#hero-hello")) && (await s.isHidden("[data-logout-link]")));
+    await s.goto(`${SITE}/cbt.html`);
+    await s.waitForFunction(() => document.getElementById("start-note").textContent.includes("log in"));
+    await s.click('label.radio-card:has(input[value="trailer"])');
+    await s.click("#start-btn");
+    const wentToLogin = await s.waitForURL((u) => u.pathname.endsWith("/login.html"), { timeout: 15000 }).then(() => true, () => false);
+    ok("signed out, Start test goes to log in first (the test does not start)", wentToLogin);
+    if (!wentToLogin) throw new Error("Start test did not go to log in");
+    ok("...remembering the class", new URL(s.url()).searchParams.get("next") === "cbt.html#trailer", s.url());
+    await s.fill("#login-email", "ada@example.com");
+    await s.fill("#login-password", "secret123");
+    await s.click("#login-form button[type=submit]");
+    await s.waitForURL((u) => u.pathname.endsWith("/cbt.html") && u.hash === "#trailer", { timeout: 20000 });
+    ok("after logging in it comes back with Truck (Class G) chosen", await s.isChecked('input[value="trailer"]'));
+    await s.waitForFunction(() => document.getElementById("start-note").textContent.includes("30 minutes"));
+    await s.click("#start-btn");
+    await s.waitForSelector("#test-screen.active .option-btn");
+    const asked = [];
+    for (let i = 0; i < 40; i++) {
+        asked.push(await s.textContent("#question-text"));
+        if (i < 39) await s.click("#next-btn");
+    }
+    const pools = await s.evaluate(() => ({ car: carQuestions.map((q) => q.question), trailer: trailerQuestions.map((q) => q.question) }));
+    ok("...and the test is the Class G one", asked.every((q) => pools.trailer.includes(q)) && asked.filter((q) => !pools.car.includes(q)).length === 24,
+        `${asked.filter((q) => !pools.car.includes(q)).length} of 40 only in the truck questions`);
+    await sctx.close();
+
     // Screenshots for a visual check (tests/out, not committed).
     const { mkdirSync } = await import("node:fs");
     mkdirSync("tests/out", { recursive: true });
-    await c.goto(`${SITE}/services.html`); await c.waitForSelector(".service-card");
+    await c.goto(`${SITE}/services.html`); await c.waitForSelector("#catalogue .price-from");
     await c.screenshot({ path: "tests/out/services.png", fullPage: true });
     await c.goto(`${SITE}/services.html#fresh-licence-5yr`); await c.waitForSelector("#detail:not([hidden]) .stage-block");
     await c.screenshot({ path: "tests/out/fresh-licence.png", fullPage: true });
