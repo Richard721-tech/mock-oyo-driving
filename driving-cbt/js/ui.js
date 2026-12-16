@@ -41,13 +41,14 @@ export function watchUser(cb) {
 }
 
 
-/** Brief message at the top of an element. kind: "ok" | "error". */
+/** Message at the top of an element. kind: "ok" | "error". "ok" fades after 8 s; an
+ *  error stays until the next message replaces it, so it cannot vanish unread. */
 export function flash(el, text, kind = "ok") {
     el.textContent = text;
     el.className = `flash ${kind}`;
     el.hidden = false;
     clearTimeout(el._t);
-    el._t = setTimeout(() => { el.hidden = true; }, 8000);
+    if (kind !== "error") el._t = setTimeout(() => { el.hidden = true; }, 8000);
 }
 
 /** Nigerian phone number for a WhatsApp link (0803... -> 234803...). */

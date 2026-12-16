@@ -111,6 +111,10 @@ try {
     // --- Wrong logins all read the same -------------------------------------------
     await page.goto(`${BASE}/index.html?emulator=1`);
     ok("wrong password", (await loginMessage(A.email, "not-it-1")) === INVALID);
+    // It once vanished after 6 s, which on a slow connection read as "nothing happened".
+    await page.waitForTimeout(7000);
+    ok("...and the message is still showing 7 s later", (await page.isVisible("#login-error"))
+        && (await page.textContent("#login-error")).trim() === INVALID);
     ok("email with no account", (await loginMessage(`nobody.${tag}@test.local`, A.pass)) === INVALID);
     ok("mistyped email (no @)", (await loginMessage(`forgot.${tag}test.local`, A.pass)) === INVALID);
     ok("right email in capitals, wrong password", (await loginMessage(A.email.toUpperCase(), "not-it-1")) === INVALID);

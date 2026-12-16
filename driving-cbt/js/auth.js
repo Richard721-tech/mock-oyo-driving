@@ -58,6 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if(to) to.classList.add('active');
     }
 
+    // A message stays until the next try clears it. On a slow connection the answer can
+    // take many seconds, and a message that faded away read as "nothing happened".
     function showError(element, message, isSuccess = false) {
         if(element) {
             element.textContent = message;
@@ -69,9 +71,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 element.style.color = '';
                 element.style.backgroundColor = '';
             }
-            setTimeout(() => {
-                element.classList.add('hidden');
-            }, 6000); // 6 seconds for Firebase messages
+        }
+    }
+    function clearMessage(element) {
+        if(element) {
+            element.textContent = '';
+            element.classList.add('hidden');
         }
     }
 
@@ -239,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = signupForm.querySelector('button[type=submit]');
             btn.disabled = true;
             btn.textContent = 'Creating account...';
+            clearMessage(signupError);
             authFlowInProgress = true;
 
             try {
@@ -302,6 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = loginForm.querySelector('button[type=submit]');
             btn.disabled = true;
             btn.textContent = 'Logging in...';
+            clearMessage(loginError);
             authFlowInProgress = true;
 
             try {
@@ -336,6 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             resendLink.textContent = 'Sending...';
+            clearMessage(loginError);
             authFlowInProgress = true;
 
             try {

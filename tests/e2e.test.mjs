@@ -72,6 +72,13 @@ try {
     ok("its first step is current", (await c.textContent(".steps li.now")) === "Request received");
     await c.waitForFunction(() => document.getElementById("p-phone").value !== "", null, { timeout: 5000 }).catch(() => {});
     ok("the phone from the request is remembered on the account", (await c.inputValue("#p-phone")) === "0803 123 4567");
+    // An error message must stay until something replaces it (it used to vanish after 8 s).
+    // The browser itself stops an empty date, so send the form past that check.
+    await c.evaluate(() => document.getElementById("rem-form").dispatchEvent(new Event("submit", { cancelable: true })));
+    await c.waitForSelector("#rem-flash.error");
+    await c.waitForTimeout(9000);
+    ok("an error message is still showing 9 s later", (await c.isVisible("#rem-flash.error"))
+        && (await c.textContent("#rem-flash")) === "Choose the expiry date.");
     const in20 = new Date(Date.now() + 20 * 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
     await c.selectOption("#rem-type", "Vehicle licence");
     await c.fill("#rem-label", "My Corolla");
