@@ -7,6 +7,8 @@ import { CATEGORIES } from "./default-prices.js";
 import { esc, watchUser, loginHref, flash } from "./ui.js";
 import { serviceCard, activeServices } from "./service-card.js";
 import { serviceIcon } from "./icons.js";
+import { guideHtml } from "./guide-view.js";
+import { GUIDES } from "./guides.js";
 
 const $ = (id) => document.getElementById(id);
 let prices = null, user = null, current = null;
@@ -58,8 +60,13 @@ function open(id) {
     $("d-title").textContent = s.title;
     $("d-icon").innerHTML = serviceIcon(s);
     $("d-summary").textContent = s.summary ?? "";
-    renderOptions(s);
-    renderQuote(s);
+    // A guide: no price and no request, only the steps and the official link.
+    const guide = s.kind === "guide" ? GUIDES[s.id] : null;
+    $("d-guide").innerHTML = guide ? guideHtml(guide) : "";
+    $("d-guide").hidden = !guide;
+    $("d-request").hidden = s.kind === "guide";
+    if (s.kind === "guide") { $("d-options").innerHTML = ""; $("d-quote").innerHTML = ""; }
+    else { renderOptions(s); renderQuote(s); }
     $("catalogue").closest("main").hidden = true;
     $("detail").hidden = false;
     $("d-login-link").href = loginHref(`services.html#${s.id}`);
@@ -71,7 +78,7 @@ window.addEventListener("hashchange", () => { if (prices) open(location.hash.sli
 
 $("d-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!user || !current) return;
+    if (!user || !current || current.kind === "guide") return;
     const btn = e.target.querySelector("button[type=submit]");
     const name = $("r-name").value.trim(), phone = $("r-phone").value.trim();
     if (phone.replace(/\D/g, "").length < 7) { flash($("r-flash"), "Please enter a phone number we can reach you on.", "error"); return; }

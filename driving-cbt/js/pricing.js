@@ -1,11 +1,13 @@
 // Prices and quotes. Pure functions only (no page, no database), so the same code
 // runs in the browser and in the tests.
 //
-// A service in the price table has one of three kinds:
+// A service in the price table has one of four kinds:
 //   "stages"  a fixed price paid in one or more stages (driver's licence, renewal)
 //   "matrix"  a price that depends on a row (vehicle type and engine) and the
 //             papers ticked (vehicle licence, road worthiness, insurance...)
 //   "quote"   no fixed price yet: the customer asks, the owner quotes
+//   "guide"   not a service we do: no price and no request, only the steps and the
+//             official source to do it yourself (js/guides.js)
 // Every amount line has a type:
 //   "official" a government fee, "third" a fee paid to someone else (the driving
 //   school), "service" the business's own fee.

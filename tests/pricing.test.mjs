@@ -41,7 +41,7 @@ eq("vehicle papers with nothing filled in: total unknown", (() => { const q = qu
 const v = clone(S["vehicle-papers"]); v.cells["private-small|vehicle-licence"] = 3000; v.cells["private-small|insurance"] = 5000; v.serviceFee = 2000;
 eq("vehicle papers filled in: only the ticked papers count", quote(v, { row: "private-small", columns: ["vehicle-licence", "insurance"] }).total, 10000);
 eq("vehicle papers: another engine size is still unknown", quote(v, { row: "private-mid", columns: ["vehicle-licence"] }).complete, false);
-eq("quote-only service is never complete", quote(S["passport"]).complete, false);
+eq("quote-only service is never complete", quote(S["nin-print"]).complete, false);
 const neg = clone(S["renew-licence-5yr"]); neg.stages[0].items[0].amount = -5;
 eq("a negative amount is refused", check(neg).length, 1);
 const txt = clone(S["renew-licence-5yr"]); txt.stages[0].items[0].amount = "abc";

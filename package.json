@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:pricing": "node tests/pricing.test.mjs",
+    "test:guides": "node tests/guides.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-oyo \"node tests/rules.test.mjs\"",
     "test:e2e": "firebase emulators:exec --only firestore,auth --project demo-oyo \"node tests/e2e.test.mjs\"",
     "emulators": "firebase emulators:start --only firestore,auth --project demo-oyo",

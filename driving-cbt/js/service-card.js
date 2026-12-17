@@ -7,6 +7,7 @@ import { icon, serviceIcon } from "./icons.js";
 
 /** The short price line for a service. */
 export function fromPrice(s) {
+    if (s.kind === "guide") return "Free guide";
     if (s.kind === "quote") return s.serviceFee != null && s.serviceFee !== "" ? `Our fee from ${naira(s.serviceFee)}` : "Price on request";
     if (s.kind === "matrix") return "Price depends on your vehicle";
     const q = quote(s, { addons: [] });

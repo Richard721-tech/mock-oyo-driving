@@ -47,7 +47,7 @@ try {
     ok("services page lists the services", cards.length === 11, `${cards.length} cards`);
     ok("fresh 5-year licence shows ₦50,000 in 2 stages", cards.some((x) => x.includes("(5 years)") && x.includes("₦50,000 in 2 stages")));
     ok("3-year renewal shows ₦22,000", cards.some((x) => x.includes("renewal (3 years)") && x.includes("₦22,000")));
-    ok("passport shows price on request", cards.some((x) => x.startsWith("International passport") && x.includes("Price on request")));
+    ok("passport and Oyo tax clearance are free guides, with no price", ["International passport", "Oyo State tax clearance"].every((t) => cards.some((x) => x.startsWith(t) && x.endsWith("| Free guide"))));
     await c.goto(`${SITE}/services.html#fresh-licence-5yr`);
     await c.waitForSelector("#detail:not([hidden]) .stage-block");
     const stagesText = await c.$$eval(".stage-block .sum .amt", (e) => e.map((x) => x.textContent));
@@ -67,6 +67,18 @@ try {
     await c.click("#d-form button[type=submit]");
     await c.waitForSelector("#r-flash.ok", { timeout: 15000 });
     ok("request sent", (await c.textContent("#r-flash")).includes("Request sent"));
+
+    // Guides: we do not do these, so no price and no request form, even when logged in.
+    for (const [id, host] of [["passport", "immigration.gov.ng"], ["tax-clearance", ".gov.ng"]]) {
+        await c.goto(`${SITE}/services.html#${id}`);
+        await c.waitForSelector("#d-guide:not([hidden]) [data-official]", { timeout: 15000 });
+        const href = await c.getAttribute("#d-guide [data-official]", "href");
+        ok(`${id}: a guide that sends people to the official site`, href.startsWith("https://") && new URL(href).hostname.endsWith(host) && (await c.textContent("#d-guide")).includes("We do not handle this service"), href);
+        ok(`${id}: ...with no price and no request form`, (await c.isHidden("#d-request")) && (await c.$$("#d-quote *")).length === 0 && (await c.$$("#d-options *")).length === 0);
+    }
+    await c.goto(`${SITE}/services.html#renew-licence-3yr`);
+    await c.waitForSelector("#d-form:not(.hidden)", { timeout: 15000 });
+    ok("after a guide, a normal service shows its price and request form again", (await c.isVisible("#d-request")) && (await c.isHidden("#d-guide")) && (await c.$$("#d-quote .stage-block")).length > 0);
 
     await c.goto(`${SITE}/account.html`);
     await c.waitForSelector(".req-card");
@@ -243,6 +255,12 @@ try {
     await phone.setViewportSize({ width: 390, height: 844 });
     await phone.goto(`${SITE}/account.html?emulator=1`); await phone.waitForSelector(".req-card");
     await phone.screenshot({ path: "tests/out/account-phone.png", fullPage: true });
+    await c.goto(`${SITE}/services.html#passport`); await c.waitForSelector("#d-guide:not([hidden]) [data-official]");
+    await c.evaluate(() => window.scrollTo(0, 0));
+    await c.screenshot({ path: "tests/out/guide-passport.png", fullPage: true });
+    await phone.goto(`${SITE}/services.html?emulator=1#tax-clearance`); await phone.waitForSelector("#d-guide:not([hidden]) [data-official]");
+    await phone.evaluate(() => window.scrollTo(0, 0));
+    await phone.screenshot({ path: "tests/out/guide-tax-phone.png", fullPage: true });
 } catch (e) {
     bad++;
     console.log("FAIL  test stopped: " + e.message.split("\n")[0]);

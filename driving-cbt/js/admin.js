@@ -262,6 +262,8 @@ function serviceEditor(s, si) {
             </table></div>
             <button type="button" class="link-btn" data-add-row="${si}">+ Add a vehicle type</button> <button type="button" class="link-btn" data-add-col="${si}">+ Add a paper</button>
             <div class="admin-row"><label>Our service fee ₦ ${amt(`${p}.serviceFee`, s.serviceFee)}</label></div>`;
+    } else if (s.kind === "guide") {
+        body = `<p class="small muted">A guide only: the website shows the steps and the link to the official source, with no price and no request form. The guide text is in js/guides.js.</p>`;
     } else {
         body = `<div class="admin-row"><label>Our service fee ₦ (empty = quote each customer) ${amt(`${p}.serviceFee`, s.serviceFee)}</label></div>`;
     }
