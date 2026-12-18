@@ -99,10 +99,10 @@ export const DEFAULT_PRICES = {
             ],
             columns: [
                 { id: "vehicle-licence", label: "Vehicle licence" },
-                { id: "roadworthiness", label: "Road worthiness certificate" },
+                // One payment covers both: paying for road worthiness includes proof of ownership.
+                { id: "roadworthiness", label: "Road worthiness and proof of ownership" },
                 { id: "insurance", label: "Third-party insurance" },
                 { id: "hackney", label: "Hackney permit (commercial only)" },
-                { id: "ownership", label: "Proof of ownership" },
             ],
             cells: {},
             serviceFee: null,

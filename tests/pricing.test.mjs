@@ -41,6 +41,11 @@ eq("vehicle papers with nothing filled in: total unknown", (() => { const q = qu
 const v = clone(S["vehicle-papers"]); v.cells["private-small|vehicle-licence"] = 3000; v.cells["private-small|insurance"] = 5000; v.serviceFee = 2000;
 eq("vehicle papers filled in: only the ticked papers count", quote(v, { row: "private-small", columns: ["vehicle-licence", "insurance"] }).total, 10000);
 eq("vehicle papers: another engine size is still unknown", quote(v, { row: "private-mid", columns: ["vehicle-licence"] }).complete, false);
+// One payment covers road worthiness and proof of ownership, so they are one paper with one price.
+eq("vehicle papers: road worthiness and proof of ownership are one paper", S["vehicle-papers"].columns.filter((c) => /road worthiness|ownership/i.test(c.label)).map((c) => c.id), ["roadworthiness"]);
+eq("...whose name says it includes proof of ownership", /road worthiness/i.test(S["vehicle-papers"].columns.find((c) => c.id === "roadworthiness").label) && /proof of ownership/i.test(S["vehicle-papers"].columns.find((c) => c.id === "roadworthiness").label), true);
+v.cells["private-small|roadworthiness"] = 4000;
+eq("...and is charged once: ₦3,000 + ₦4,000 + ₦5,000 + ₦2,000 fee", quote(v, { row: "private-small", columns: ["vehicle-licence", "roadworthiness", "insurance"] }).total, 14000);
 eq("quote-only service is never complete", quote(S["nin-print"]).complete, false);
 const neg = clone(S["renew-licence-5yr"]); neg.stages[0].items[0].amount = -5;
 eq("a negative amount is refused", check(neg).length, 1);

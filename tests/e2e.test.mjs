@@ -163,7 +163,10 @@ try {
     await o.waitForFunction(() => !document.getElementById("save-prices").disabled);
     const veh = o.locator('.svc-edit', { hasText: "Vehicle papers renewal" });
     await veh.locator("summary").click();
+    const paperCols = await veh.locator('th input[data-path^="services.4.columns."]').evaluateAll((els) => els.map((e) => e.value));
+    ok("road worthiness and proof of ownership are one column on the price sheet", paperCols.filter((l) => /road worthiness/i.test(l)).length === 1 && paperCols.filter((l) => /proof of ownership/i.test(l)).length === 1 && paperCols.some((l) => /road worthiness/i.test(l) && /proof of ownership/i.test(l)), paperCols.join(" / "));
     await veh.locator('[data-cell="4|private-small|vehicle-licence"]').fill("3,000");
+    await veh.locator('[data-cell="4|private-small|roadworthiness"]').fill("4000");
     await veh.locator('[data-cell="4|private-small|insurance"]').fill("5000");
     await veh.locator('input[data-path="services.4.serviceFee"]').fill("2000");
     await o.click("#save-prices");
@@ -180,7 +183,11 @@ try {
     await c.goto(`${SITE}/services.html#vehicle-papers`);
     await c.waitForSelector("#o-row");
     await c.selectOption("#o-row", "private-small");
-    for (const col of ["roadworthiness", "ownership"]) await c.uncheck(`[data-col="${col}"]`);
+    const ticks = await c.$$eval("[data-col]", (els) => els.map((e) => e.closest("label").textContent.trim()));
+    ok("the customer ticks road worthiness and proof of ownership as one paper", ticks.filter((t) => /road worthiness/i.test(t) && /proof of ownership/i.test(t)).length === 1 && ticks.filter((t) => /ownership/i.test(t)).length === 1, ticks.join(" | "));
+    const both = await c.textContent("#d-quote");
+    ok("...priced once: licence 3,000 + road worthiness and ownership 4,000 + insurance 5,000 + fee 2,000 = ₦14,000", (await c.textContent(".grand")).includes("₦14,000") && both.split("proof of ownership").length === 2, (await c.textContent(".grand")).trim().slice(0, 60));
+    await c.uncheck('[data-col="roadworthiness"]');
     const vq = await c.textContent(".grand");
     ok("new vehicle prices reach the services page: ₦10,000", vq.includes("₦10,000"), vq.trim().slice(0, 60));
     await c.selectOption("#o-row", "private-mid");
