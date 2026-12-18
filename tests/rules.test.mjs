@@ -111,6 +111,7 @@ await t("nobody can reset the counter", assertFails(setDoc(doc(stranger, "visits
 await t("an unknown page name is refused", assertFails(v(stranger, "admin", true)));
 await t("the whole-site counter is accepted", assertSucceeds(v(stranger, "site", true)));
 await t("the CBT page counter is accepted", assertSucceeds(v(stranger, "cbt", true)));
+await t("the JAMB page counter is accepted", assertSucceeds(v(stranger, "jamb", true)));
 await t("a stranger cannot read the visit counts", assertFails(getDoc(doc(stranger, "visits", "2026-12-12__home"))));
 await t("the admin reads the visit counts", (async () => {
     const s = await assertSucceeds(getDoc(doc(admin, "visits", "2026-12-12__home")));

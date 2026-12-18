@@ -121,6 +121,18 @@ writes twice (the page and the whole-site counter), so the counters alone fit ab
 
 ---
 
+## JAMB mock questions
+
+The questions are in `driving-cbt/js/jamb-bank/`, one file per subject. Each question has
+an `id`, a `topic`, the question `q`, four `options`, the `answer` (0 to 3: which option is
+right, counted before shuffling) and an `explain` shown in the review. English
+comprehension questions also name their `passage`. Write `**word**` to underline a word.
+Options are shuffled for every attempt, so never write "all of the above" or refer to an
+option by its letter. Write new questions yourself; do not copy JAMB past papers. After
+any change run `npm run test:jamb`.
+
+---
+
 ## For development: running the tests
 
 The tests need Node.js and Java (the Firebase emulator runs on Java).
@@ -130,6 +142,8 @@ npm install
 npm run test:pricing      # prices, the ₦25,000 limit, blanks
 npm run test:rules        # the database rules, against the real Firestore emulator
 npm run test:e2e          # the whole flow in Edge: customer request, admin, prices
+npm run test:jamb         # the JAMB mock rules and every question in the six subject banks
+npm run test:jamb-e2e     # the JAMB mock in Edge: practice, full mock, score, review, clock
 ```
 
 To try the site by hand on this computer, double-click `start-local.cmd`. It starts

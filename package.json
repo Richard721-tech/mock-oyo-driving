@@ -12,7 +12,9 @@
     "test:login": "firebase emulators:exec --only firestore,auth --project demo-oyo \"node tests/login.test.mjs\"",
     "local": "node tests/start-local.mjs",
     "test:messages": "node tests/messages.test.mjs",
-    "test:device": "node tests/device.test.mjs"
+    "test:device": "node tests/device.test.mjs",
+    "test:jamb": "node tests/jamb.test.mjs",
+    "test:jamb-e2e": "firebase emulators:exec --only firestore,auth --project demo-oyo \"node tests/jamb-e2e.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

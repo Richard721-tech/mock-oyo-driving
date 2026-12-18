@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 let user = null, prices = null, draft = null, requests = [], reminders = [];
 const dayMinus = (n) => today(new Date(Date.now() - n * 86_400_000));
 const STATUS = { new: "New", active: "In progress", completed: "Completed", cancelled: "Cancelled" };
-const PAGES = { home: "Home", cbt: "CBT practice test", "road-signs": "Road signs guide", services: "Services", account: "My account" };
+const PAGES = { home: "Home", cbt: "CBT practice test", jamb: "JAMB mock", "road-signs": "Road signs guide", services: "Services", account: "My account" };
 
 // ---------- tabs ----------
 document.querySelectorAll(".tab[data-tab]").forEach((b) => b.addEventListener("click", () => {

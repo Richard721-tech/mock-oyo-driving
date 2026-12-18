@@ -449,6 +449,8 @@ select option { background: #fff; color: var(--ink); }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
 .practice-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+.feature-card.span-all { grid-column: 1 / -1; }
+.exam-practice { margin-top: 40px; }
 .feature-card {
     position: relative;
     overflow: hidden;
@@ -933,6 +935,54 @@ tr.expired td { color: #b91c1c; }
     .line-edit input { max-width: none; }
     .tab { padding: 8px 12px; font-size: 0.88rem; }
     .tab.refresh { margin-left: 0; }
+}
+
+/* ===== JAMB MOCK ===== */
+.resume-box { flex-direction: column; align-items: stretch; margin-bottom: 18px; }
+.resume-box p { margin: 0; }
+.jamb-pick { border: 0; padding: 0; margin: 22px 0 18px; min-width: 0; }
+.jamb-pick legend { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; padding: 0; }
+.jamb-pick legend.second { margin-top: 16px; float: left; width: 100%; }
+.jamb-pick legend.second + .subject-grid { clear: both; }
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; }
+.pick { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; font-weight: 600; transition: border-color 0.2s, background 0.2s; }
+.pick input { width: 18px; height: 18px; accent-color: var(--brand-600); flex: none; }
+.pick:has(input:checked) { border-color: var(--brand-600); background: #f7fdfa; }
+.pick:has(input:disabled:not(:checked)) { opacity: 0.5; cursor: not-allowed; }
+.pick.fixed { background: var(--brand-50); border-color: var(--brand-200); color: var(--brand-800); cursor: default; }
+.start-note.error { color: var(--danger); font-weight: 600; }
+.history { margin-top: 18px; }
+.history h3 { font-size: 1.05rem; margin-bottom: 10px; }
+.history ul { list-style: none; margin: 0; padding: 0; }
+.history li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-2); font-size: 0.92rem; }
+.history li:first-child { border-top: 0; }
+.subject-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.subject-tab { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 0.88rem; color: var(--ink-2); cursor: pointer; }
+.subject-tab small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+.subject-tab.active { border-color: var(--brand-700); background: var(--brand-50); color: var(--brand-900); box-shadow: 0 0 0 2px rgba(4, 120, 87, 0.2); }
+.passage { background: #f8faf9; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+.passage summary { cursor: pointer; font-weight: 700; color: var(--brand-800); }
+.passage div { max-height: 340px; overflow: auto; margin-top: 10px; line-height: 1.6; font-size: 0.96rem; }
+.passage p { margin: 0 0 10px; }
+.q-meta { color: var(--muted); font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 8px; }
+#j-question { font-size: 1.25rem; font-weight: 600; line-height: 1.5; margin-bottom: 22px; letter-spacing: -0.01em; }
+.jamb-total { margin: 18px 0 4px; font-weight: 800; letter-spacing: -0.03em; color: var(--brand-800); }
+.jamb-total #r-total { font-size: 4rem; line-height: 1; }
+.jamb-total .out-of { font-size: 1.6rem; color: var(--muted); margin-left: 6px; }
+.jamb-parts { width: 100%; max-width: 520px; margin: 22px auto 8px; border-collapse: collapse; text-align: left; }
+.jamb-parts th, .jamb-parts td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.jamb-parts th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.jamb-parts td:last-child, .jamb-parts th:last-child { text-align: right; }
+.rq-subject { margin: 22px 0 10px; font-size: 1rem; }
+.rq-explain { margin: 8px 0 0; font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; }
+.jamb-dialog { border: 0; border-radius: 18px; padding: 24px; max-width: 420px; width: calc(100% - 32px); box-shadow: var(--shadow-lg); }
+.jamb-dialog::backdrop { background: rgba(3, 40, 31, 0.45); }
+.jamb-dialog p { margin: 0 0 18px; font-weight: 600; line-height: 1.5; }
+@media (max-width: 600px) {
+    .subject-grid { grid-template-columns: 1fr 1fr; }
+    .subject-tab { font-size: 0.8rem; padding: 7px 9px; }
+    #j-question { font-size: 1.08rem; }
+    .jamb-total #r-total { font-size: 3.2rem; }
 }
 
 /* ===== MOTION ===== */

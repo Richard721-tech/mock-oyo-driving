@@ -43,7 +43,7 @@ try {
     await c.waitForSelector("#home-services:not([aria-busy])");
     await c.goto(`${SITE}/services.html?emulator=1`);
     await c.waitForSelector("#catalogue .price-from");
-    const cards = await c.$$eval(".service-card", (els) => els.map((e) => e.querySelector("h3").textContent + " | " + e.querySelector(".price-from").textContent));
+    const cards = await c.$$eval("#catalogue .service-card", (els) => els.map((e) => e.querySelector("h3").textContent + " | " + e.querySelector(".price-from").textContent));
     ok("services page lists the services", cards.length === 11, `${cards.length} cards`);
     ok("fresh 5-year licence shows ₦50,000 in 2 stages", cards.some((x) => x.includes("(5 years)") && x.includes("₦50,000 in 2 stages")));
     ok("3-year renewal shows ₦22,000", cards.some((x) => x.includes("renewal (3 years)") && x.includes("₦22,000")));
